@@ -70,7 +70,7 @@ export function ScrubAbout() {
   return (
     <p
       ref={ref}
-      className="max-w-[24ch] text-[clamp(1.95rem,4vw,3.2rem)] leading-[1.18] tracking-[-0.03em]"
+      className="max-w-[920px] text-[clamp(1.85rem,3.8vw,3.1rem)] leading-[1.2] tracking-[-0.03em]"
     >
       {WORDS.map((word, idx) => {
         const start = idx / WORDS.length;

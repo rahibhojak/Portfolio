@@ -166,7 +166,7 @@ export function App() {
               ================================================================ */}
           <section
             data-band="white"
-            className="flex min-h-[100svh] w-full flex-col justify-center pt-32 pb-24 md:pt-36 md:pb-28"
+            className="flex min-h-[100svh] w-full flex-col justify-center pt-28 pb-20 md:pt-32 md:pb-24"
             style={{ backgroundColor: 'var(--white)' }}
           >
             <div className="wrap flex flex-col items-center text-center">
@@ -181,20 +181,24 @@ export function App() {
               </motion.p>
 
               <motion.div
-                initial={{ opacity: 0, y: 22, filter: 'blur(16px)' }}
+                initial={{ opacity: 0, y: 20, filter: 'blur(14px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                transition={{ duration: 0.95, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                className="max-w-[16ch]"
+                transition={{ duration: 0.9, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full max-w-[980px] text-center"
               >
                 <motion.h1
                   style={{ filter: kineticBlur }}
-                  className="mt-6 text-[clamp(3.1rem,7.8vw,6.4rem)] leading-[1.03] font-extrabold tracking-[-0.042em]"
+                  className="mt-5 text-center text-[clamp(2.65rem,6.4vw,5.4rem)] leading-[1.06] font-extrabold tracking-[-0.04em]"
                 >
-                  Building with{' '}
-                  <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent)' }}>
-                    Python,
-                  </span>{' '}
-                  data &amp; backend.
+                  <span className="block sm:whitespace-nowrap">
+                    Building with{' '}
+                    <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent)' }}>
+                      Python,
+                    </span>
+                  </span>
+                  <span className="block sm:whitespace-nowrap">
+                    data &amp; backend.
+                  </span>
                 </motion.h1>
               </motion.div>
 
@@ -202,7 +206,7 @@ export function App() {
                 initial={{ opacity: 0, y: 16, filter: 'blur(10px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 transition={{ duration: 0.85, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-8 max-w-[52ch] text-[clamp(16px,1.5vw,18.5px)] leading-[1.72]"
+                className="mt-7 max-w-[600px] text-center text-[clamp(16px,1.4vw,18px)] leading-[1.7]"
                 style={{ color: 'var(--muted)' }}
               >
                 3rd-year student at{' '}
@@ -350,7 +354,7 @@ export function App() {
                     borderColor: 'var(--rule-dark)',
                   }}
                 >
-                  <div className="max-w-[58ch]">
+                  <div className="max-w-[640px]">
                     <p className="font-mono text-[11.5px]" style={{ color: 'var(--accent-dark)' }}>
                       In progress · 2026
                     </p>
@@ -396,7 +400,7 @@ export function App() {
                 </p>
                 <motion.h2
                   style={{ filter: kineticBlur }}
-                  className="mt-4 max-w-[18ch] text-[clamp(2.1rem,4.2vw,3.25rem)] leading-[1.1] font-extrabold tracking-[-0.032em]"
+                  className="mt-4 max-w-[620px] text-[clamp(2.1rem,4.2vw,3.25rem)] leading-[1.1] font-extrabold tracking-[-0.032em]"
                 >
                   What I actually{' '}
                   <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent)' }}>
@@ -438,7 +442,7 @@ export function App() {
             style={{ backgroundColor: 'var(--graphite)', color: 'var(--ink-dark)' }}
           >
             <div className="wrap">
-              <BlurReveal className="max-w-[56ch]">
+              <BlurReveal className="max-w-[680px]">
                 <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent-dark)' }}>
                   Currently learning
                 </p>
@@ -487,14 +491,14 @@ export function App() {
                 </p>
                 <motion.h2
                   style={{ filter: kineticBlur }}
-                  className="mt-4 max-w-[16ch] text-[clamp(2.4rem,5vw,4.1rem)] leading-[1.06] font-extrabold tracking-[-0.035em]"
+                  className="mt-4 max-w-[700px] text-[clamp(2.4rem,5vw,4.1rem)] leading-[1.06] font-extrabold tracking-[-0.035em]"
                 >
                   Let&rsquo;s build something{' '}
                   <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent)' }}>
                     useful together.
                   </span>
                 </motion.h2>
-                <p className="mt-6 max-w-[48ch] text-[16.5px] leading-[1.7]" style={{ color: 'var(--muted)' }}>
+                <p className="mt-6 max-w-[540px] text-[16.5px] leading-[1.7]" style={{ color: 'var(--muted)' }}>
                   Always happy to chat about internships, Python &amp; backend collaborations, data
                   projects, or anything you&rsquo;re building.
                 </p>

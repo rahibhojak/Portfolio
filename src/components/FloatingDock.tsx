@@ -40,8 +40,8 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
     onNavigate(id);
   };
 
-  const dockBg = onDark ? 'rgba(20, 20, 23, 0.78)' : 'rgba(255, 255, 255, 0.78)';
-  const dockBorder = onDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(17, 17, 19, 0.1)';
+  const dockBg = onDark ? 'rgba(20, 20, 23, 0.88)' : 'rgba(244, 244, 242, 0.9)';
+  const dockBorder = onDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(17, 17, 19, 0.14)';
   const dockInk = onDark ? 'var(--ink-dark)' : 'var(--ink)';
   const dockMuted = onDark ? 'var(--muted-dark)' : 'var(--muted)';
   const dockAccent = onDark ? 'var(--accent-dark)' : 'var(--accent)';

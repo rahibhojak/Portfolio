@@ -118,7 +118,7 @@ export function RetailPulseModal({ open, onClose }: RetailPulseModalProps) {
                 >
                   {RETAIL_PULSE.subtitle}
                 </p>
-                <p className="mt-4 max-w-[65ch] text-[15.5px] leading-[1.72]" style={{ color: 'var(--muted-dark)' }}>
+                <p className="mt-4 max-w-[680px] text-[15.5px] leading-[1.72]" style={{ color: 'var(--muted-dark)' }}>
                   {RETAIL_PULSE.summary}
                 </p>
               </div>
