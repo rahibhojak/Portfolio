@@ -2,26 +2,19 @@
 
 /* ==========================================================================
    Rahi Bhojak — Personal Engineering Portfolio
-   Alternating Architectural Bands:
-     Off-White  : #FAFAFA (Hero)
-     Soft Grey  : #F0F0EE (About & Contact)
-     Obsidian   : #0F0F11 (RetailPulse & Footer)
-     Panel Dark : #18181B (Interactive UI surfaces)
-     Pure White : #FFFFFF (Skills)
-     Graphite   : #1E1E21 (Currently Learning)
-     Wine Accent: #881F35 (light) / #E0A3AE (dark)
+   Alternating Architectural Bands + Tactile Textures & Subtle Motion
    ========================================================================== */
 
 :root {
   --white: #fafafa;
   --pure: #ffffff;
   --grey: #f0f0ee;
-  --rule-light: #e0e0dc;
+  --rule-light: #dadad5;
 
   --black: #0f0f11;
-  --panel: #18181b;
+  --panel: #17171a;
   --graphite: #1e1e21;
-  --rule-dark: #2b2b31;
+  --rule-dark: #2c2c33;
 
   --ink: #111113;
   --muted: #54545b;
@@ -91,15 +84,142 @@ html.custom-cursor-on * {
   }
 }
 
-/* Whisper-light organic texture */
+/* --------------------------------------------------------------------------
+   Living Analog Film Grain (kills flat plastic look)
+   -------------------------------------------------------------------------- */
+@keyframes grainShift {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-2%, 1.5%); }
+  50% { transform: translate(1.5%, -2%); }
+  75% { transform: translate(-1%, -1.5%); }
+}
+
 .subtle-grain {
   position: fixed;
-  inset: 0;
+  inset: -6%;
   z-index: 60;
   pointer-events: none;
-  opacity: 0.024;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 220px 220px;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 210px 210px;
+  animation: grainShift 0.9s steps(2) infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Per-Band Architectural Textures & Subtle Living Drift
+   -------------------------------------------------------------------------- */
+@keyframes latticeDrift {
+  0% { background-position: 0px 0px; }
+  100% { background-position: 56px 56px; }
+}
+
+@keyframes auraBreath {
+  0% { transform: translate3d(-4%, -2%, 0) scale(1); opacity: 0.65; }
+  50% { transform: translate3d(3%, 4%, 0) scale(1.08); opacity: 1; }
+  100% { transform: translate3d(-4%, -2%, 0) scale(1); opacity: 0.65; }
+}
+
+@keyframes scrollCue {
+  0% { transform: scaleY(0); transform-origin: top; opacity: 0.3; }
+  45% { transform: scaleY(1); transform-origin: top; opacity: 0.9; }
+  55% { transform: scaleY(1); transform-origin: bottom; opacity: 0.9; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0.25; }
+}
+
+/* Hero fine architectural dot lattice */
+.tex-dots {
+  background-image: radial-gradient(rgba(17, 17, 19, 0.16) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 74% 66% at 50% 48%, #000 32%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 74% 66% at 50% 48%, #000 32%, transparent 100%);
+  animation: latticeDrift 28s linear infinite;
+}
+
+/* Skills faint drafting dot paper */
+.tex-dots-soft {
+  background-image: radial-gradient(rgba(17, 17, 19, 0.09) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+}
+
+/* About subtle diagonal linen hatch */
+.tex-linen {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(17, 17, 19, 0.024) 0px,
+    rgba(17, 17, 19, 0.024) 1px,
+    transparent 1px,
+    transparent 14px
+  );
+}
+
+/* Obsidian dark band fine architectural blueprint grid */
+.tex-grid-dark {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 72% at 50% 50%, #000 25%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 72% at 50% 50%, #000 25%, transparent 100%);
+  animation: latticeDrift 40s linear infinite;
+}
+
+/* Graphite charcoal subtle horizontal ledger lines */
+.tex-lines-dark {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.032) 0px,
+    rgba(255, 255, 255, 0.032) 1px,
+    transparent 1px,
+    transparent 26px
+  );
+}
+
+/* Subtle warm ambient wash */
+.ambient-wash-light {
+  background: radial-gradient(circle, rgba(136, 31, 53, 0.11) 0%, rgba(136, 31, 53, 0.03) 45%, transparent 72%);
+  filter: blur(80px);
+  animation: auraBreath 16s ease-in-out infinite;
+}
+
+.ambient-wash-dark {
+  background: radial-gradient(circle, rgba(224, 163, 174, 0.14) 0%, rgba(136, 31, 53, 0.08) 42%, transparent 72%);
+  filter: blur(90px);
+  animation: auraBreath 18s ease-in-out infinite reverse;
+}
+
+.scroll-stem {
+  animation: scrollCue 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* Architectural hairline crosshair ticks */
+.crosshair {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  opacity: 0.32;
+}
+
+.crosshair::before,
+.crosshair::after {
+  content: '';
+  position: absolute;
+  background-color: currentColor;
+}
+
+.crosshair::before {
+  top: 5px;
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+.crosshair::after {
+  left: 5px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
 }
 
 /* Refined animated underline link */
@@ -152,4 +272,15 @@ html.lenis body {
 
 .lenis.lenis-stopped {
   overflow: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subtle-grain,
+  .tex-dots,
+  .tex-grid-dark,
+  .ambient-wash-light,
+  .ambient-wash-dark,
+  .scroll-stem {
+    animation: none !important;
+  }
 }

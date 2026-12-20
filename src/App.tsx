@@ -15,6 +15,7 @@ import { CustomCursor } from './components/CustomCursor';
 import { FloatingDock } from './components/FloatingDock';
 import { RetailPulseModal } from './components/RetailPulseModal';
 import { ScrubAbout } from './components/ScrubAbout';
+import { SectionRule } from './components/SectionRule';
 
 export function App() {
   const [activeId, setActiveId] = useState('');
@@ -166,10 +167,23 @@ export function App() {
               ================================================================ */}
           <section
             data-band="white"
-            className="flex min-h-[100svh] w-full flex-col justify-center pt-28 pb-20 md:pt-32 md:pb-24"
-            style={{ backgroundColor: 'var(--white)' }}
+            className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden border-b pt-28 pb-20 md:pt-32 md:pb-24"
+            style={{ backgroundColor: 'var(--white)', borderColor: 'var(--rule-light)' }}
           >
-            <div className="wrap flex flex-col items-center text-center">
+            {/* Subtle drifting dot-matrix texture + whisper-warm ambient veil */}
+            <div className="tex-dots pointer-events-none absolute inset-0" aria-hidden="true" />
+            <div
+              className="ambient-wash-light pointer-events-none absolute top-[18%] left-1/2 h-[420px] w-[620px] -translate-x-1/2 rounded-full"
+              aria-hidden="true"
+            />
+
+            {/* Delicate architectural corner crosshairs (desktop) */}
+            <span className="crosshair pointer-events-none absolute top-24 left-10 hidden lg:block" aria-hidden="true" />
+            <span className="crosshair pointer-events-none absolute top-24 right-10 hidden lg:block" aria-hidden="true" />
+            <span className="crosshair pointer-events-none absolute bottom-12 left-10 hidden lg:block" aria-hidden="true" />
+            <span className="crosshair pointer-events-none absolute right-10 bottom-12 hidden lg:block" aria-hidden="true" />
+
+            <div className="wrap relative z-10 flex flex-col items-center text-center">
               <motion.p
                 initial={{ opacity: 0, y: 12, filter: 'blur(8px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
@@ -280,6 +294,22 @@ export function App() {
                 <span>Class of {PROFILE.graduation}</span>
               </motion.div>
             </div>
+
+            {/* Subtle animated vertical scroll cue */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.55 }}
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 sm:flex"
+            >
+              <span className="font-mono text-[10px] tracking-[0.2em] uppercase" style={{ color: 'var(--muted)' }}>
+                Scroll
+              </span>
+              <span className="relative h-7 w-px overflow-hidden" style={{ backgroundColor: 'var(--rule-light)' }}>
+                <span className="scroll-stem absolute inset-0" style={{ backgroundColor: 'var(--accent)' }} />
+              </span>
+            </motion.div>
           </section>
 
           {/* ================================================================
@@ -288,30 +318,44 @@ export function App() {
           <section
             id="about"
             data-band="grey"
-            className="w-full py-20 md:py-36"
-            style={{ backgroundColor: 'var(--grey)' }}
+            className="relative w-full overflow-hidden border-b py-20 md:py-36"
+            style={{ backgroundColor: 'var(--grey)', borderColor: 'var(--rule-light)' }}
           >
-            <div className="wrap">
-              <BlurReveal>
+            <div className="tex-linen pointer-events-none absolute inset-0" aria-hidden="true" />
+            <div className="wrap relative z-10">
+              <BlurReveal className="flex flex-wrap items-baseline justify-between gap-2 pb-4">
                 <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
                   01 — About
                 </p>
+                <span className="font-mono text-[11px] tracking-[0.08em] uppercase" style={{ color: 'var(--muted)' }}>
+                  {PROFILE.university} · {PROFILE.graduation}
+                </span>
               </BlurReveal>
+              <SectionRule />
 
-              <div className="mt-6 md:mt-8">
+              <div className="mt-10 md:mt-14">
                 <ScrubAbout />
               </div>
 
-              <div
-                className="mt-14 grid grid-cols-1 gap-9 border-t pt-10 md:mt-20 md:grid-cols-3 md:gap-12 md:pt-14"
-                style={{ borderColor: 'var(--rule-light)' }}
-              >
+              <SectionRule className="mt-14 md:mt-20" />
+              <div className="grid grid-cols-1 md:grid-cols-3 md:divide-x md:divide-[#DADAD5]">
                 {TIMELINE.map((item, i) => (
-                  <BlurReveal key={item.title} delay={i * 0.08}>
-                    <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
-                      {item.when}
-                    </p>
-                    <h3 className="mt-2.5 text-[20px] font-bold tracking-[-0.02em]">
+                  <BlurReveal
+                    key={item.title}
+                    delay={i * 0.08}
+                    className={`border-b border-[#DADAD5] py-8 last:border-b-0 md:border-b-0 md:py-10 ${
+                      i === 0 ? 'md:pr-9' : i === 1 ? 'md:px-9' : 'md:pl-9'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
+                        {item.when}
+                      </p>
+                      <span className="font-mono text-[11px]" style={{ color: 'var(--muted)' }}>
+                        0{i + 1}
+                      </span>
+                    </div>
+                    <h3 className="mt-3 text-[20px] font-bold tracking-[-0.02em]">
                       {item.title}
                     </h3>
                     <p className="mt-2.5 text-[15px] leading-[1.68]" style={{ color: 'var(--muted)' }}>
@@ -320,6 +364,7 @@ export function App() {
                   </BlurReveal>
                 ))}
               </div>
+              <SectionRule />
             </div>
           </section>
 
@@ -329,11 +374,18 @@ export function App() {
           <section
             id="project"
             data-band="black"
-            className="w-full py-20 md:py-36"
-            style={{ backgroundColor: 'var(--black)', color: 'var(--ink-dark)' }}
+            className="relative w-full overflow-hidden border-b py-20 md:py-36"
+            style={{ backgroundColor: 'var(--black)', borderColor: 'var(--rule-dark)', color: 'var(--ink-dark)' }}
           >
-            <div className="wrap">
-              <BlurReveal className="flex flex-wrap items-baseline justify-between gap-2 sm:gap-4">
+            {/* Subtle drifting architectural blueprint grid + soft burgundy ambient light */}
+            <div className="tex-grid-dark pointer-events-none absolute inset-0" aria-hidden="true" />
+            <div
+              className="ambient-wash-dark pointer-events-none absolute top-1/2 left-1/2 h-[380px] w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full"
+              aria-hidden="true"
+            />
+
+            <div className="wrap relative z-10">
+              <BlurReveal className="flex flex-wrap items-baseline justify-between gap-2 pb-4 sm:gap-4">
                 <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent-dark)' }}>
                   02 — Project
                 </p>
@@ -341,20 +393,31 @@ export function App() {
                   Tap to open full details
                 </span>
               </BlurReveal>
+              <SectionRule dark />
 
               {/* Compact Clickable Project Card — opens in-page popup modal */}
-              <BlurReveal delay={0.08} className="mt-8 md:mt-10">
+              <BlurReveal delay={0.08} className="mt-10 md:mt-14">
                 <button
                   type="button"
                   onClick={() => setModalOpen(true)}
                   data-cursor="View"
-                  className="group flex w-full flex-col justify-between gap-7 rounded-[20px] border p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#E0A3AE]/60 md:flex-row md:items-center md:gap-8 md:p-12"
+                  className="group relative flex w-full flex-col justify-between gap-7 overflow-hidden rounded-[20px] border p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#E0A3AE]/70 md:flex-row md:items-center md:gap-8 md:p-12"
                   style={{
-                    backgroundColor: 'var(--panel)',
+                    backgroundColor: 'rgba(23, 23, 26, 0.88)',
                     borderColor: 'var(--rule-dark)',
                   }}
                 >
-                  <div className="max-w-[640px]">
+                  {/* Subtle hover light sweep */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                    style={{
+                      background:
+                        'radial-gradient(600px circle at 85% 50%, rgba(224,163,174,0.11), transparent 65%)',
+                    }}
+                  />
+
+                  <div className="relative z-10 max-w-[640px]">
                     <p className="font-mono text-[11.5px]" style={{ color: 'var(--accent-dark)' }}>
                       In progress · 2026
                     </p>
@@ -370,7 +433,7 @@ export function App() {
                   </div>
 
                   <span
-                    className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-semibold transition-colors group-hover:!bg-[#E0A3AE] group-hover:!text-[#0F0F11] sm:w-auto"
+                    className="relative z-10 inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-semibold transition-colors group-hover:!bg-[#E0A3AE] group-hover:!text-[#0F0F11] sm:w-auto"
                     style={{
                       backgroundColor: 'var(--ink-dark)',
                       color: 'var(--black)',
@@ -390,17 +453,25 @@ export function App() {
           <section
             id="skills"
             data-band="pure"
-            className="w-full py-20 md:py-36"
-            style={{ backgroundColor: 'var(--pure)' }}
+            className="relative w-full overflow-hidden border-b py-20 md:py-36"
+            style={{ backgroundColor: 'var(--pure)', borderColor: 'var(--rule-light)' }}
           >
-            <div className="wrap">
-              <BlurReveal>
+            <div className="tex-dots-soft pointer-events-none absolute inset-0" aria-hidden="true" />
+            <div className="wrap relative z-10">
+              <BlurReveal className="flex flex-wrap items-baseline justify-between gap-2 pb-4">
                 <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
                   03 — Skills &amp; Tools
                 </p>
+                <span className="font-mono text-[11px] tracking-[0.08em] uppercase" style={{ color: 'var(--muted)' }}>
+                  Data · Backend · Web
+                </span>
+              </BlurReveal>
+              <SectionRule />
+
+              <BlurReveal delay={0.05} className="mt-10 md:mt-12">
                 <motion.h2
                   style={{ filter: kineticBlur }}
-                  className="mt-4 max-w-[620px] text-[clamp(1.9rem,4.2vw,3.25rem)] leading-[1.12] font-extrabold tracking-[-0.032em] md:leading-[1.1]"
+                  className="max-w-[620px] text-[clamp(1.9rem,4.2vw,3.25rem)] leading-[1.12] font-extrabold tracking-[-0.032em] md:leading-[1.1]"
                 >
                   What I actually{' '}
                   <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent)' }}>
@@ -409,27 +480,42 @@ export function App() {
                 </motion.h2>
               </BlurReveal>
 
-              <div
-                className="mt-12 grid grid-cols-1 gap-10 border-t pt-10 md:mt-16 md:grid-cols-3 md:gap-12 md:pt-14"
-                style={{ borderColor: 'var(--rule-light)' }}
-              >
+              <SectionRule className="mt-12 md:mt-16" />
+              <div className="grid grid-cols-1 md:grid-cols-3 md:divide-x md:divide-[#DADAD5]">
                 {SKILLS.map((group, i) => (
-                  <BlurReveal key={group.id} delay={i * 0.08}>
-                    <h3 className="text-[22px] font-bold tracking-[-0.02em]">
+                  <BlurReveal
+                    key={group.id}
+                    delay={i * 0.08}
+                    className={`group border-b border-[#DADAD5] py-9 last:border-b-0 md:border-b-0 md:py-12 ${
+                      i === 0 ? 'md:pr-9' : i === 1 ? 'md:px-9' : 'md:pl-9'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-mono text-[11px]" style={{ color: 'var(--accent)' }}>
+                        0{i + 1}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="h-px w-8 origin-left transition-transform duration-500 group-hover:scale-x-150"
+                        style={{ backgroundColor: 'var(--accent)' }}
+                      />
+                    </div>
+                    <h3 className="mt-4 text-[22px] font-bold tracking-[-0.02em]">
                       {group.title}
                     </h3>
-                    <p className="mt-4 text-[15px] leading-[1.72]" style={{ color: 'var(--muted)' }}>
+                    <p className="mt-3.5 text-[15px] leading-[1.72]" style={{ color: 'var(--muted)' }}>
                       {group.summary}
                     </p>
                     <p
-                      className="mt-6 font-mono text-[13px] font-medium leading-[1.85]"
-                      style={{ color: 'var(--ink)' }}
+                      className="mt-6 border-t pt-4 font-mono text-[12.5px] font-medium leading-[1.85]"
+                      style={{ color: 'var(--ink)', borderColor: 'var(--rule-light)' }}
                     >
                       {group.tools.join(' · ')}
                     </p>
                   </BlurReveal>
                 ))}
               </div>
+              <SectionRule />
             </div>
           </section>
 
@@ -438,17 +524,25 @@ export function App() {
               ================================================================ */}
           <section
             data-band="graphite"
-            className="w-full py-20 md:py-36"
-            style={{ backgroundColor: 'var(--graphite)', color: 'var(--ink-dark)' }}
+            className="relative w-full overflow-hidden border-b py-20 md:py-36"
+            style={{ backgroundColor: 'var(--graphite)', borderColor: 'var(--rule-dark)', color: 'var(--ink-dark)' }}
           >
-            <div className="wrap">
-              <BlurReveal className="max-w-[680px]">
+            <div className="tex-lines-dark pointer-events-none absolute inset-0" aria-hidden="true" />
+            <div className="wrap relative z-10">
+              <BlurReveal className="flex flex-wrap items-baseline justify-between gap-2 pb-4">
                 <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent-dark)' }}>
                   Currently learning
                 </p>
+                <span className="font-mono text-[11px] tracking-[0.08em] uppercase" style={{ color: 'var(--muted-dark)' }}>
+                  2026 Focus
+                </span>
+              </BlurReveal>
+              <SectionRule dark />
+
+              <BlurReveal delay={0.05} className="mt-10 max-w-[680px] md:mt-12">
                 <motion.h2
                   style={{ filter: kineticBlur }}
-                  className="mt-4 text-[clamp(1.9rem,4.2vw,3.25rem)] leading-[1.12] font-extrabold tracking-[-0.032em] md:leading-[1.1]"
+                  className="text-[clamp(1.9rem,4.2vw,3.25rem)] leading-[1.12] font-extrabold tracking-[-0.032em] md:leading-[1.1]"
                 >
                   What&rsquo;s on my desk{' '}
                   <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent-dark)' }}>
@@ -457,21 +551,29 @@ export function App() {
                 </motion.h2>
               </BlurReveal>
 
-              <div
-                className="mt-12 grid grid-cols-1 gap-9 border-t pt-10 md:mt-16 md:grid-cols-3 md:gap-12 md:pt-14"
-                style={{ borderColor: 'var(--rule-dark)' }}
-              >
+              <SectionRule dark className="mt-12 md:mt-16" />
+              <div className="grid grid-cols-1 md:grid-cols-3 md:divide-x md:divide-[#2C2C33]">
                 {EXPLORING.map((item, i) => (
-                  <BlurReveal key={item.title} delay={i * 0.08}>
-                    <h3 className="text-[20px] font-semibold tracking-[-0.015em]">
+                  <BlurReveal
+                    key={item.title}
+                    delay={i * 0.08}
+                    className={`border-b border-[#2C2C33] py-8 last:border-b-0 md:border-b-0 md:py-11 ${
+                      i === 0 ? 'md:pr-9' : i === 1 ? 'md:px-9' : 'md:pl-9'
+                    }`}
+                  >
+                    <span className="font-mono text-[11px]" style={{ color: 'var(--accent-dark)' }}>
+                      0{i + 1}
+                    </span>
+                    <h3 className="mt-3 text-[20px] font-semibold tracking-[-0.015em]">
                       {item.title}
                     </h3>
-                    <p className="mt-3.5 text-[15px] leading-[1.72]" style={{ color: 'var(--muted-dark)' }}>
+                    <p className="mt-3 text-[15px] leading-[1.72]" style={{ color: 'var(--muted-dark)' }}>
                       {item.note}
                     </p>
                   </BlurReveal>
                 ))}
               </div>
+              <SectionRule dark />
             </div>
           </section>
 
@@ -481,17 +583,30 @@ export function App() {
           <section
             id="contact"
             data-band="grey"
-            className="w-full py-20 md:py-36"
-            style={{ backgroundColor: 'var(--grey)' }}
+            className="relative w-full overflow-hidden border-b py-20 md:py-36"
+            style={{ backgroundColor: 'var(--grey)', borderColor: 'var(--rule-light)' }}
           >
-            <div className="wrap">
-              <BlurReveal>
+            <div className="tex-linen pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
+            <div
+              className="ambient-wash-light pointer-events-none absolute -right-24 bottom-0 h-[420px] w-[520px] rounded-full"
+              aria-hidden="true"
+            />
+
+            <div className="wrap relative z-10">
+              <BlurReveal className="flex flex-wrap items-baseline justify-between gap-2 pb-4">
                 <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
                   04 — Contact
                 </p>
+                <span className="font-mono text-[11px] tracking-[0.08em] uppercase" style={{ color: 'var(--muted)' }}>
+                  {PROFILE.location}
+                </span>
+              </BlurReveal>
+              <SectionRule />
+
+              <BlurReveal delay={0.05} className="mt-10 md:mt-14">
                 <motion.h2
                   style={{ filter: kineticBlur }}
-                  className="mt-4 max-w-[700px] text-[clamp(2rem,5vw,4.1rem)] leading-[1.08] font-extrabold tracking-[-0.035em] md:leading-[1.06]"
+                  className="max-w-[700px] text-[clamp(2rem,5vw,4.1rem)] leading-[1.08] font-extrabold tracking-[-0.035em] md:leading-[1.06]"
                 >
                   Let&rsquo;s build something{' '}
                   <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent)' }}>
@@ -503,21 +618,25 @@ export function App() {
                   projects, or anything you&rsquo;re building.
                 </p>
 
-                <button
-                  type="button"
-                  onClick={handleCopy}
-                  data-cursor={copied ? 'Copied!' : 'Copy'}
-                  className="mt-10 block max-w-full text-left text-[clamp(1.2rem,3.6vw,2.75rem)] font-bold tracking-[-0.03em] break-all transition-colors hover:text-[#881F35] sm:break-normal md:mt-12"
-                >
-                  {PROFILE.email}
-                </button>
-                <p
-                  className="mt-2 font-mono text-[12px]"
-                  style={{ color: copied ? 'var(--accent)' : 'var(--muted)' }}
-                  aria-live="polite"
-                >
-                  {copied ? 'Copied to clipboard ✓' : 'Tap email to copy'}
-                </p>
+                <SectionRule className="mt-10 md:mt-12" />
+                <div className="py-8 md:py-10">
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    data-cursor={copied ? 'Copied!' : 'Copy'}
+                    className="block max-w-full text-left text-[clamp(1.2rem,3.6vw,2.75rem)] font-bold tracking-[-0.03em] break-all transition-colors hover:text-[#881F35] sm:break-normal"
+                  >
+                    {PROFILE.email}
+                  </button>
+                  <p
+                    className="mt-2 font-mono text-[12px]"
+                    style={{ color: copied ? 'var(--accent)' : 'var(--muted)' }}
+                    aria-live="polite"
+                  >
+                    {copied ? 'Copied to clipboard ✓' : 'Tap email to copy'}
+                  </p>
+                </div>
+                <SectionRule />
 
                 <div className="mt-9 flex w-full flex-col items-stretch gap-3 sm:mt-10 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                   <a
