@@ -126,15 +126,6 @@ html.custom-cursor-on * {
   100% { transform: scaleY(0); transform-origin: bottom; opacity: 0.25; }
 }
 
-/* Hero fine architectural dot lattice */
-.tex-dots {
-  background-image: radial-gradient(rgba(17, 17, 19, 0.16) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: radial-gradient(ellipse 74% 66% at 50% 48%, #000 32%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 74% 66% at 50% 48%, #000 32%, transparent 100%);
-  animation: latticeDrift 28s linear infinite;
-}
-
 /* Skills faint drafting dot paper */
 .tex-dots-soft {
   background-image: radial-gradient(rgba(17, 17, 19, 0.09) 1px, transparent 1px);
@@ -276,7 +267,6 @@ html.lenis body {
 
 @media (prefers-reduced-motion: reduce) {
   .subtle-grain,
-  .tex-dots,
   .tex-grid-dark,
   .ambient-wash-light,
   .ambient-wash-dark,
