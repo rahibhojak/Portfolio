@@ -166,7 +166,7 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
             animate={{ opacity: 1, filter: 'blur(0px)' }}
             exit={{ opacity: 0, filter: 'blur(14px)' }}
             transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[210] flex flex-col justify-between px-7 pt-28 pb-12 backdrop-blur-2xl md:hidden"
+            className="fixed inset-0 z-[210] flex flex-col justify-between overflow-y-auto px-7 pt-28 pb-12 backdrop-blur-2xl md:hidden"
             style={{ backgroundColor: 'rgba(15, 15, 17, 0.94)', color: 'var(--ink-dark)' }}
           >
             <nav aria-label="Mobile navigation" className="flex flex-col">

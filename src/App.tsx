@@ -188,7 +188,7 @@ export function App() {
               >
                 <motion.h1
                   style={{ filter: kineticBlur }}
-                  className="mt-5 text-center text-[clamp(2.65rem,6.4vw,5.4rem)] leading-[1.06] font-extrabold tracking-[-0.04em]"
+                  className="mt-5 text-center text-[clamp(2.15rem,6.4vw,5.4rem)] leading-[1.08] font-extrabold tracking-[-0.04em] sm:leading-[1.06]"
                 >
                   <span className="block sm:whitespace-nowrap">
                     Building with{' '}
@@ -221,13 +221,13 @@ export function App() {
                 initial={{ opacity: 0, y: 16, filter: 'blur(10px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 transition={{ duration: 0.85, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                className="mt-11 flex flex-wrap items-center justify-center gap-4"
+                className="mt-9 flex w-full max-w-[340px] flex-col items-stretch justify-center gap-3 sm:mt-11 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
               >
                 <button
                   type="button"
                   onClick={() => handleNavigate('project')}
                   data-cursor="Explore"
-                  className="inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-[14.5px] font-semibold transition-colors hover:!bg-[#881F35]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-[14.5px] font-semibold transition-colors hover:!bg-[#881F35]"
                   style={{ backgroundColor: 'var(--black)', color: 'var(--pure)' }}
                 >
                   View RetailPulse ↓
@@ -236,15 +236,15 @@ export function App() {
                   type="button"
                   onClick={handleCopy}
                   data-cursor={copied ? 'Copied!' : 'Copy'}
-                  className="inline-flex items-center gap-2 rounded-full border px-6 py-3.5 text-[14.5px] font-semibold transition-colors hover:border-[#881F35] hover:text-[#881F35]"
+                  className="inline-flex max-w-full items-center justify-center gap-2 rounded-full border px-5 py-3.5 text-[13.5px] font-semibold transition-colors hover:border-[#881F35] hover:text-[#881F35] sm:px-6 sm:text-[14.5px]"
                   style={{
                     backgroundColor: 'var(--pure)',
                     borderColor: copied ? 'var(--accent)' : 'var(--rule-light)',
                     color: copied ? 'var(--accent)' : 'var(--ink)',
                   }}
                 >
-                  {copied ? 'Email copied' : PROFILE.email}
-                  {copied ? <Check size={14} /> : <Copy size={13} />}
+                  <span className="truncate">{copied ? 'Email copied' : PROFILE.email}</span>
+                  {copied ? <Check size={14} className="shrink-0" /> : <Copy size={13} className="shrink-0" />}
                 </button>
               </motion.div>
 
@@ -288,7 +288,7 @@ export function App() {
           <section
             id="about"
             data-band="grey"
-            className="w-full py-28 md:py-36"
+            className="w-full py-20 md:py-36"
             style={{ backgroundColor: 'var(--grey)' }}
           >
             <div className="wrap">
@@ -298,12 +298,12 @@ export function App() {
                 </p>
               </BlurReveal>
 
-              <div className="mt-8">
+              <div className="mt-6 md:mt-8">
                 <ScrubAbout />
               </div>
 
               <div
-                className="mt-20 grid grid-cols-1 gap-12 border-t pt-14 md:grid-cols-3 md:gap-12"
+                className="mt-14 grid grid-cols-1 gap-9 border-t pt-10 md:mt-20 md:grid-cols-3 md:gap-12 md:pt-14"
                 style={{ borderColor: 'var(--rule-light)' }}
               >
                 {TIMELINE.map((item, i) => (
@@ -329,26 +329,26 @@ export function App() {
           <section
             id="project"
             data-band="black"
-            className="w-full py-28 md:py-36"
+            className="w-full py-20 md:py-36"
             style={{ backgroundColor: 'var(--black)', color: 'var(--ink-dark)' }}
           >
             <div className="wrap">
-              <BlurReveal className="flex flex-wrap items-baseline justify-between gap-4">
+              <BlurReveal className="flex flex-wrap items-baseline justify-between gap-2 sm:gap-4">
                 <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent-dark)' }}>
                   02 — Project
                 </p>
                 <span className="font-mono text-[11.5px]" style={{ color: 'var(--muted-dark)' }}>
-                  Click to open full details
+                  Tap to open full details
                 </span>
               </BlurReveal>
 
               {/* Compact Clickable Project Card — opens in-page popup modal */}
-              <BlurReveal delay={0.08} className="mt-10">
+              <BlurReveal delay={0.08} className="mt-8 md:mt-10">
                 <button
                   type="button"
                   onClick={() => setModalOpen(true)}
                   data-cursor="View"
-                  className="group flex w-full flex-col justify-between gap-8 rounded-[20px] border p-8 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#E0A3AE]/60 md:flex-row md:items-center md:p-12"
+                  className="group flex w-full flex-col justify-between gap-7 rounded-[20px] border p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#E0A3AE]/60 md:flex-row md:items-center md:gap-8 md:p-12"
                   style={{
                     backgroundColor: 'var(--panel)',
                     borderColor: 'var(--rule-dark)',
@@ -370,7 +370,7 @@ export function App() {
                   </div>
 
                   <span
-                    className="inline-flex shrink-0 items-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-semibold transition-colors group-hover:!bg-[#E0A3AE] group-hover:!text-[#0F0F11]"
+                    className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-semibold transition-colors group-hover:!bg-[#E0A3AE] group-hover:!text-[#0F0F11] sm:w-auto"
                     style={{
                       backgroundColor: 'var(--ink-dark)',
                       color: 'var(--black)',
@@ -390,7 +390,7 @@ export function App() {
           <section
             id="skills"
             data-band="pure"
-            className="w-full py-28 md:py-36"
+            className="w-full py-20 md:py-36"
             style={{ backgroundColor: 'var(--pure)' }}
           >
             <div className="wrap">
@@ -400,7 +400,7 @@ export function App() {
                 </p>
                 <motion.h2
                   style={{ filter: kineticBlur }}
-                  className="mt-4 max-w-[620px] text-[clamp(2.1rem,4.2vw,3.25rem)] leading-[1.1] font-extrabold tracking-[-0.032em]"
+                  className="mt-4 max-w-[620px] text-[clamp(1.9rem,4.2vw,3.25rem)] leading-[1.12] font-extrabold tracking-[-0.032em] md:leading-[1.1]"
                 >
                   What I actually{' '}
                   <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent)' }}>
@@ -410,7 +410,7 @@ export function App() {
               </BlurReveal>
 
               <div
-                className="mt-16 grid grid-cols-1 gap-14 border-t pt-14 md:grid-cols-3 md:gap-12"
+                className="mt-12 grid grid-cols-1 gap-10 border-t pt-10 md:mt-16 md:grid-cols-3 md:gap-12 md:pt-14"
                 style={{ borderColor: 'var(--rule-light)' }}
               >
                 {SKILLS.map((group, i) => (
@@ -438,7 +438,7 @@ export function App() {
               ================================================================ */}
           <section
             data-band="graphite"
-            className="w-full py-28 md:py-36"
+            className="w-full py-20 md:py-36"
             style={{ backgroundColor: 'var(--graphite)', color: 'var(--ink-dark)' }}
           >
             <div className="wrap">
@@ -448,7 +448,7 @@ export function App() {
                 </p>
                 <motion.h2
                   style={{ filter: kineticBlur }}
-                  className="mt-4 text-[clamp(2.1rem,4.2vw,3.25rem)] leading-[1.1] font-extrabold tracking-[-0.032em]"
+                  className="mt-4 text-[clamp(1.9rem,4.2vw,3.25rem)] leading-[1.12] font-extrabold tracking-[-0.032em] md:leading-[1.1]"
                 >
                   What&rsquo;s on my desk{' '}
                   <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent-dark)' }}>
@@ -458,7 +458,7 @@ export function App() {
               </BlurReveal>
 
               <div
-                className="mt-16 grid grid-cols-1 gap-12 border-t pt-14 md:grid-cols-3"
+                className="mt-12 grid grid-cols-1 gap-9 border-t pt-10 md:mt-16 md:grid-cols-3 md:gap-12 md:pt-14"
                 style={{ borderColor: 'var(--rule-dark)' }}
               >
                 {EXPLORING.map((item, i) => (
@@ -481,7 +481,7 @@ export function App() {
           <section
             id="contact"
             data-band="grey"
-            className="w-full py-28 md:py-36"
+            className="w-full py-20 md:py-36"
             style={{ backgroundColor: 'var(--grey)' }}
           >
             <div className="wrap">
@@ -491,14 +491,14 @@ export function App() {
                 </p>
                 <motion.h2
                   style={{ filter: kineticBlur }}
-                  className="mt-4 max-w-[700px] text-[clamp(2.4rem,5vw,4.1rem)] leading-[1.06] font-extrabold tracking-[-0.035em]"
+                  className="mt-4 max-w-[700px] text-[clamp(2rem,5vw,4.1rem)] leading-[1.08] font-extrabold tracking-[-0.035em] md:leading-[1.06]"
                 >
                   Let&rsquo;s build something{' '}
                   <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent)' }}>
                     useful together.
                   </span>
                 </motion.h2>
-                <p className="mt-6 max-w-[540px] text-[16.5px] leading-[1.7]" style={{ color: 'var(--muted)' }}>
+                <p className="mt-5 max-w-[540px] text-[15.5px] leading-[1.7] md:mt-6 md:text-[16.5px]" style={{ color: 'var(--muted)' }}>
                   Always happy to chat about internships, Python &amp; backend collaborations, data
                   projects, or anything you&rsquo;re building.
                 </p>
@@ -507,7 +507,7 @@ export function App() {
                   type="button"
                   onClick={handleCopy}
                   data-cursor={copied ? 'Copied!' : 'Copy'}
-                  className="mt-12 block text-left text-[clamp(1.5rem,3.6vw,2.75rem)] font-bold tracking-[-0.03em] break-all transition-colors hover:text-[#881F35]"
+                  className="mt-10 block max-w-full text-left text-[clamp(1.2rem,3.6vw,2.75rem)] font-bold tracking-[-0.03em] break-all transition-colors hover:text-[#881F35] sm:break-normal md:mt-12"
                 >
                   {PROFILE.email}
                 </button>
@@ -516,14 +516,14 @@ export function App() {
                   style={{ color: copied ? 'var(--accent)' : 'var(--muted)' }}
                   aria-live="polite"
                 >
-                  {copied ? 'Copied to clipboard ✓' : 'Click email to copy'}
+                  {copied ? 'Copied to clipboard ✓' : 'Tap email to copy'}
                 </p>
 
-                <div className="mt-10 flex flex-wrap items-center gap-4">
+                <div className="mt-9 flex w-full flex-col items-stretch gap-3 sm:mt-10 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                   <a
                     href={`mailto:${PROFILE.email}`}
                     data-cursor="Mail"
-                    className="inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-semibold transition-colors hover:!bg-[#881F35]"
+                    className="inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-semibold transition-colors hover:!bg-[#881F35]"
                     style={{ backgroundColor: 'var(--black)', color: 'var(--pure)' }}
                   >
                     Send an email →
@@ -533,7 +533,7 @@ export function App() {
                     target="_blank"
                     rel="noopener noreferrer"
                     data-cursor="GitHub"
-                    className="inline-flex items-center gap-2 rounded-full border px-5 py-3.5 text-[14px] font-semibold transition-colors hover:border-[#881F35] hover:text-[#881F35]"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border px-5 py-3.5 text-[14px] font-semibold transition-colors hover:border-[#881F35] hover:text-[#881F35]"
                     style={{ backgroundColor: 'var(--pure)', borderColor: 'var(--rule-light)' }}
                   >
                     GitHub ↗
@@ -543,7 +543,7 @@ export function App() {
                     target="_blank"
                     rel="noopener noreferrer"
                     data-cursor="LinkedIn"
-                    className="inline-flex items-center gap-2 rounded-full border px-5 py-3.5 text-[14px] font-semibold transition-colors hover:border-[#881F35] hover:text-[#881F35]"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border px-5 py-3.5 text-[14px] font-semibold transition-colors hover:border-[#881F35] hover:text-[#881F35]"
                     style={{ backgroundColor: 'var(--pure)', borderColor: 'var(--rule-light)' }}
                   >
                     LinkedIn ↗
@@ -556,7 +556,7 @@ export function App() {
 
         {/* Solid Obsidian Footer */}
         <footer data-band="black" style={{ backgroundColor: 'var(--black)', color: 'var(--ink-dark)' }}>
-          <div className="wrap flex flex-wrap items-center justify-between gap-4 py-8 text-[13px]">
+          <div className="wrap flex flex-col items-start justify-between gap-3 py-8 text-[13px] sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
             <span style={{ color: 'var(--muted-dark)' }}>
               © 2026 {PROFILE.fullName} · {PROFILE.university}
             </span>

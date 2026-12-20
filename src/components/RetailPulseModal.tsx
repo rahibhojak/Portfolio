@@ -55,7 +55,7 @@ export function RetailPulseModal({ open, onClose }: RetailPulseModalProps) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.28 }}
           onClick={onClose}
-          className="fixed inset-0 z-[300] flex items-center justify-center p-4 backdrop-blur-xl sm:p-6 md:p-10"
+          className="fixed inset-0 z-[300] flex items-center justify-center p-2.5 backdrop-blur-xl sm:p-6 md:p-10"
           style={{ backgroundColor: 'rgba(10, 10, 12, 0.78)' }}
         >
           <motion.div
@@ -65,7 +65,7 @@ export function RetailPulseModal({ open, onClose }: RetailPulseModalProps) {
             transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
             data-lenis-prevent
-            className="relative max-h-[88vh] w-full max-w-[920px] overflow-y-auto rounded-[24px] border"
+            className="relative max-h-[92vh] w-full max-w-[920px] overflow-y-auto overscroll-contain rounded-[18px] border sm:max-h-[88vh] sm:rounded-[24px]"
             style={{
               backgroundColor: 'var(--black)',
               borderColor: 'var(--rule-dark)',
@@ -75,7 +75,7 @@ export function RetailPulseModal({ open, onClose }: RetailPulseModalProps) {
           >
             {/* Sticky Modal Header */}
             <div
-              className="sticky top-0 z-10 flex items-start justify-between gap-6 border-b px-6 py-5 backdrop-blur-xl sm:px-9"
+              className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b px-5 py-4 backdrop-blur-xl sm:gap-6 sm:px-9 sm:py-5"
               style={{
                 backgroundColor: 'rgba(15, 15, 17, 0.92)',
                 borderColor: 'var(--rule-dark)',
@@ -110,7 +110,7 @@ export function RetailPulseModal({ open, onClose }: RetailPulseModalProps) {
             </div>
 
             {/* Modal Body */}
-            <div className="space-y-10 p-6 sm:p-9">
+            <div className="space-y-8 p-5 sm:space-y-10 sm:p-9">
               <div>
                 <p
                   className="font-editorial-italic text-[clamp(1.25rem,2.2vw,1.65rem)] leading-[1.3]"
@@ -129,10 +129,10 @@ export function RetailPulseModal({ open, onClose }: RetailPulseModalProps) {
                 style={{ backgroundColor: 'var(--panel)', borderColor: 'var(--rule-dark)' }}
               >
                 <div
-                  className="flex flex-wrap items-center justify-between gap-3 border-b px-4 pt-3"
+                  className="flex items-center justify-between gap-3 overflow-x-auto border-b px-3 pt-3 sm:px-4"
                   style={{ borderColor: 'var(--rule-dark)' }}
                 >
-                  <div className="flex items-center gap-1" role="tablist" aria-label="RetailPulse views">
+                  <div className="flex shrink-0 flex-nowrap items-center gap-1" role="tablist" aria-label="RetailPulse views">
                     {[
                       { key: 'preview' as const, label: 'Trends preview' },
                       { key: 'code' as const, label: 'analytics.py' },
@@ -146,7 +146,7 @@ export function RetailPulseModal({ open, onClose }: RetailPulseModalProps) {
                           role="tab"
                           aria-selected={active}
                           onClick={() => setTab(item.key)}
-                          className="rounded-t-[8px] px-3.5 py-2 font-mono text-[12px] transition-colors"
+                          className="shrink-0 rounded-t-[8px] px-3 py-2 font-mono text-[11.5px] whitespace-nowrap transition-colors sm:px-3.5 sm:text-[12px]"
                           style={{
                             backgroundColor: active ? 'var(--black)' : 'transparent',
                             color: active ? 'var(--ink-dark)' : 'var(--muted-dark)',
@@ -219,7 +219,7 @@ export function RetailPulseModal({ open, onClose }: RetailPulseModalProps) {
                         })}
                       </svg>
 
-                      <div className="mt-5 flex items-center justify-between gap-2">
+                      <div className="mt-5 flex items-center justify-between gap-1 sm:gap-2">
                         {RETAIL_PULSE.chartData.map((pt, i) => {
                           const active = i === monthIdx;
                           return (
@@ -227,7 +227,7 @@ export function RetailPulseModal({ open, onClose }: RetailPulseModalProps) {
                               key={pt.month}
                               type="button"
                               onClick={() => setMonthIdx(i)}
-                              className="flex-1 rounded-[8px] py-1.5 font-mono text-[11.5px] transition-colors"
+                              className="flex-1 rounded-[8px] py-1.5 font-mono text-[10.5px] transition-colors sm:text-[11.5px]"
                               style={{
                                 backgroundColor: active ? 'var(--panel)' : 'transparent',
                                 color: active ? 'var(--accent-dark)' : 'var(--muted-dark)',
@@ -281,7 +281,7 @@ export function RetailPulseModal({ open, onClose }: RetailPulseModalProps) {
                           >
                             {ep.method}
                           </span>
-                          <code className="shrink-0 font-mono text-[12.5px]">{ep.path}</code>
+                          <code className="min-w-0 break-all font-mono text-[12px] sm:shrink-0 sm:break-normal sm:text-[12.5px]">{ep.path}</code>
                           <span className="text-[13px] sm:ml-auto sm:text-right" style={{ color: 'var(--muted-dark)' }}>
                             {ep.desc}
                           </span>
@@ -332,7 +332,7 @@ export function RetailPulseModal({ open, onClose }: RetailPulseModalProps) {
 
               {/* Footer Actions */}
               <div
-                className="flex flex-wrap items-center justify-between gap-4 border-t pt-6"
+                className="flex flex-col items-stretch justify-between gap-4 border-t pt-6 sm:flex-row sm:items-center"
                 style={{ borderColor: 'var(--rule-dark)' }}
               >
                 <a
@@ -340,7 +340,7 @@ export function RetailPulseModal({ open, onClose }: RetailPulseModalProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="GitHub"
-                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[13.5px] font-semibold transition-colors hover:!bg-[#E0A3AE] hover:!text-[#0F0F11]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-[13.5px] font-semibold transition-colors hover:!bg-[#E0A3AE] hover:!text-[#0F0F11] sm:py-2.5"
                   style={{ backgroundColor: 'var(--ink-dark)', color: 'var(--black)' }}
                 >
                   Follow on GitHub
