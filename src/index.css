@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Rahi Bhojak — Architectural Monograph & Swiss Gallery Portfolio
+   Palette:
+     Warm Limestone    : #F7F5F0
+     Soft Travertine   : #EFECE6
+     Espresso Charcoal : #1A1918
+     Warm Stone        : #6E6A63
+     Hairline Rule     : #DCD7CD
+     Terracotta Accent : #8C3B2B
+   Geometry: strict 0px border-radius · zero drop shadows · tonal planes & 1px rules
+   ========================================================================== */
+
+:root {
+  --bg: #f7f5f0;
+  --surface: #efece6;
+  --ink: #1a1918;
+  --muted: #6e6a63;
+  --rule: #dcd7cd;
+  --accent: #8c3b2b;
+  --ink-muted: #a6a097;
+  --ink-rule: rgba(247, 245, 240, 0.16);
+  --accent-light: color-mix(in srgb, #f7f5f0 50%, #8c3b2b 50%);
+
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', Consolas, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--bg);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 4px;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.04;
+}
+
+.meta-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.metric-numeral {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 0.94;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.gallery-shell {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+@media (min-width: 768px) {
+  .gallery-shell {
+    padding-inline: 48px;
+  }
+}
+
+/* Crisp 0px architectural micro-mark */
+.micro-sq {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  background-color: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Refined animated underline link */
+.gallery-link {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 2px;
+  border-bottom: 1px solid currentColor;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.gallery-link:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* Subtle editorial fade-up reveal */
+.fade-up {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fade-up.is-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Subtle flowing dashed connector inside flow diagram */
+@keyframes flowDash {
+  from { stroke-dashoffset: 16; }
+  to { stroke-dashoffset: 0; }
+}
+
+.flow-dash {
+  stroke-dasharray: 4 4;
+  animation: flowDash 1.5s linear infinite;
+}
+
+/* Slow architectural arc rotation on hero print */
+@keyframes slowOrbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.orbit-ring {
+  transform-origin: 210px 210px;
+  animation: slowOrbit 48s linear infinite;
+}
+
+/* Hairline Specification Table (shown cleanly inside expandable RetailPulse drawer) */
+.spec-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.spec-table th {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  text-align: left;
+  padding: 10px 14px 10px 0;
+  border-bottom: 1px solid rgba(247, 245, 240, 0.24);
+  white-space: nowrap;
+}
+
+.spec-table td {
+  padding: 13px 14px 13px 0;
+  border-bottom: 1px solid var(--ink-rule);
+  font-size: 13.5px;
+  line-height: 1.5;
+  vertical-align: baseline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .fade-up {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .flow-dash,
+  .orbit-ring {
+    animation: none !important;
+  }
+}
