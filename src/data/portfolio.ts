@@ -1,95 +1,161 @@
 export const PROFILE = {
-  monogram: 'RB',
+  initials: 'rb',
   firstName: 'Rahi',
   lastName: 'Bhojak',
   fullName: 'Rahi Bhojak',
-  tagline:
-    'Third-year undergraduate at P P Savani University, shaping Python data pipelines, analytics, and dependable backend systems.',
-  university: 'P P Savani University',
-  location: 'Surat, Gujarat, India',
-  year: '3rd Year',
-  graduation: '2028',
   email: 'rahibhojak8@gmail.com',
   github: 'https://github.com/rahibhojak',
-  githubDisplay: 'github.com/rahibhojak',
+  githubLabel: 'github.com/rahibhojak',
   linkedin: 'https://www.linkedin.com/in/rahibhojak/',
-  linkedinDisplay: 'linkedin.com/in/rahibhojak',
+  linkedinLabel: 'linkedin.com/in/rahibhojak',
+  university: 'P P Savani University',
+  location: 'Surat, Gujarat',
+  year: '3rd Year',
+  graduation: '2028',
 };
 
 export const NAV_LINKS = [
-  { id: 'statement', num: '01', label: 'About' },
-  { id: 'work', num: '02', label: 'Work' },
-  { id: 'craft', num: '03', label: 'Craft' },
-  { id: 'contact', num: '04', label: 'Contact' },
+  { id: 'about', label: 'About' },
+  { id: 'project', label: 'Project' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'contact', label: 'Contact' },
 ] as const;
 
-export const STATEMENT_NUMBERS = [
-  { num: '03', suffix: 'rd', label: 'Year of Study · PPSU' },
-  { num: '2028', suffix: '', label: 'Expected Graduation' },
-  { num: '01', suffix: '', label: 'Flagship Build In Progress' },
+export interface CodeLine {
+  text: string;
+  tone?: 'plain' | 'comment' | 'key' | 'accent';
+}
+
+export const HERO_FILES: { name: string; caption: string; lines: CodeLine[] }[] = [
+  {
+    name: 'about.py',
+    caption: 'Python 3 · profile',
+    lines: [
+      { text: '# Quick intro', tone: 'comment' },
+      { text: 'rahi = {', tone: 'plain' },
+      { text: '    "university": "P P Savani University",', tone: 'key' },
+      { text: '    "year": "3rd year (graduating 2028)",', tone: 'key' },
+      { text: '    "location": "Surat, Gujarat",', tone: 'key' },
+      { text: '    "interests": ["AI", "Data", "Backend"],', tone: 'accent' },
+      { text: '    "building": "RetailPulse",', tone: 'accent' },
+      { text: '    "learning": "Django",', tone: 'key' },
+      { text: '}', tone: 'plain' },
+    ],
+  },
+  {
+    name: 'stack.py',
+    caption: 'Core tools',
+    lines: [
+      { text: '# What I actually reach for', tone: 'comment' },
+      { text: 'data = ["Python", "Pandas", "NumPy", "Matplotlib"]', tone: 'accent' },
+      { text: '', tone: 'plain' },
+      { text: 'backend = {', tone: 'plain' },
+      { text: '    "api": "FastAPI",', tone: 'key' },
+      { text: '    "database": "PostgreSQL",', tone: 'key' },
+      { text: '    "orm": "SQLAlchemy",', tone: 'key' },
+      { text: '    "studying": "Django",', tone: 'accent' },
+      { text: '}', tone: 'plain' },
+      { text: '', tone: 'plain' },
+      { text: 'web = ["HTML", "CSS", "JavaScript (basic)"]', tone: 'key' },
+    ],
+  },
+  {
+    name: 'now.py',
+    caption: '2026 focus',
+    lines: [
+      { text: '# What I am focused on right now', tone: 'comment' },
+      { text: 'current_focus = [', tone: 'plain' },
+      { text: '    "Shipping RetailPulse API & dashboard",', tone: 'accent' },
+      { text: '    "Writing cleaner Pandas data pipelines",', tone: 'key' },
+      { text: '    "Learning Django backend architecture",', tone: 'key' },
+      { text: '    "Exploring AI foundations",', tone: 'key' },
+      { text: ']', tone: 'plain' },
+      { text: '', tone: 'plain' },
+      { text: 'open_to = "Internships & collaborations"', tone: 'accent' },
+    ],
+  },
+];
+
+export const TIMELINE = [
+  {
+    when: '2026 — Now',
+    title: 'Building RetailPulse',
+    detail: 'Full-stack inventory management & sales analytics platform in Python, FastAPI, PostgreSQL & JS.',
+  },
+  {
+    when: '2026',
+    title: 'Learning Django',
+    detail: 'Practicing structured server-side routing, ORM models, auth flows, and clean backend patterns.',
+  },
+  {
+    when: 'Class of 2028',
+    title: 'P P Savani University',
+    detail: 'Currently in 3rd year in Surat, Gujarat — focused on AI, data analysis, and backend systems.',
+  },
 ];
 
 export const RETAIL_PULSE = {
-  code: 'PLATE 01 · IN DEVELOPMENT · 2026',
   title: 'RetailPulse',
   subtitle: 'Smart Inventory Management & Sales Analytics Platform',
-  pitch:
-    'A unified full-stack workspace replacing scattered inventory spreadsheets with structured PostgreSQL storage, FastAPI endpoints, and Pandas & NumPy trend analytics.',
-  problem:
-    'Retail operations frequently track catalog quantities, sales records, and reorder thresholds across disconnected spreadsheets—making historical sales velocity hard to inspect and timely replenishment difficult to plan.',
-  methodology:
-    'Building RESTful FastAPI services with relational PostgreSQL persistence via SQLAlchemy ORM, secure user authentication, and automated API testing. Historical records run through Pandas and NumPy pipelines to evaluate rolling sales velocity and configurable reorder thresholds.',
-  curve: [
-    { month: 'Jul', x: 34, y: 170, sales: '1,120 units', stocked: '1,240', trend: 'Baseline' },
-    { month: 'Aug', x: 122, y: 144, sales: '1,290 units', stocked: '1,190', trend: '+4.8%' },
-    { month: 'Sep', x: 210, y: 122, sales: '1,410 units', stocked: '1,360', trend: '+6.2%' },
-    { month: 'Oct', x: 298, y: 96, sales: '1,540 units', stocked: '1,450', trend: '+8.1%' },
-    { month: 'Nov', x: 386, y: 68, sales: '1,720 units', stocked: '1,580', trend: '+10.6%' },
-    { month: 'Dec', x: 474, y: 38, sales: '1,940 units', stocked: '1,780', trend: '+12.4%' },
+  summary:
+    'A full-stack project I am actively building to turn messy sales and stock spreadsheets into a single structured database, clean REST API, and clear analytics dashboard.',
+  highlights: [
+    'RESTful APIs for products, sales logging, and live stock tracking',
+    'Pandas & NumPy pipelines analyzing historical sales and inventory trends',
+    'Reorder-threshold replenishment insights based on rolling sales velocity',
+    'Interactive analytics dashboard for revenue and inventory health',
+    'User authentication, PostgreSQL integration, and automated API testing',
   ],
-  flow: [
-    { step: '01', title: 'Analytics Dashboard', detail: 'HTML, CSS & JavaScript views' },
-    { step: '02', title: 'FastAPI & Auth', detail: 'REST endpoints & automated API tests' },
-    { step: '03', title: 'PostgreSQL / SQLAlchemy', detail: 'Relational schema & atomic stock updates' },
-    { step: '04', title: 'Pandas & NumPy Pipelines', detail: 'Sales velocity & reorder insights' },
+  stack: ['Python', 'FastAPI', 'PostgreSQL', 'SQLAlchemy', 'Pandas', 'NumPy', 'JavaScript'],
+  chartData: [
+    { month: 'Jul', x: 32, y: 158, sales: '1,120', restock: '1,240', change: 'Baseline' },
+    { month: 'Aug', x: 118, y: 134, sales: '1,290', restock: '1,190', change: '+4.8%' },
+    { month: 'Sep', x: 204, y: 114, sales: '1,410', restock: '1,360', change: '+6.2%' },
+    { month: 'Oct', x: 290, y: 90, sales: '1,540', restock: '1,450', change: '+8.1%' },
+    { month: 'Nov', x: 376, y: 64, sales: '1,720', restock: '1,580', change: '+10.6%' },
+    { month: 'Dec', x: 462, y: 36, sales: '1,940', restock: '1,780', change: '+12.4%' },
   ],
   endpoints: [
-    { method: 'GET', path: '/api/v1/products', purpose: 'Catalog listing, filtering, and stock pagination.' },
-    { method: 'POST', path: '/api/v1/sales', purpose: 'Atomic sales logging and inventory adjustment.' },
-    { method: 'GET', path: '/api/v1/analytics/trends', purpose: 'Historical sales summaries via Pandas & NumPy.' },
-    { method: 'GET', path: '/api/v1/inventory/alerts', purpose: 'Threshold-based replenishment insights.' },
-    { method: 'POST', path: '/api/v1/auth/login', purpose: 'Secure user authentication flow.' },
+    { method: 'GET', path: '/api/v1/products', desc: 'List, filter, and paginate catalog items' },
+    { method: 'POST', path: '/api/v1/sales', desc: 'Log completed sales & update stock atomically' },
+    { method: 'GET', path: '/api/v1/analytics/trends', desc: 'Historical sales summaries via Pandas & NumPy' },
+    { method: 'GET', path: '/api/v1/inventory/alerts', desc: 'Low-stock insights from sales velocity & thresholds' },
+    { method: 'POST', path: '/api/v1/auth/login', desc: 'Secure authentication with PostgreSQL persistence' },
   ],
-  stack: 'Python · FastAPI · PostgreSQL · SQLAlchemy · Pandas · NumPy · JavaScript',
 };
 
-export const CRAFT_PLATES = [
+export const SKILLS = [
   {
-    num: '01',
-    area: 'Data & Analysis',
-    headline: 'Python, Pandas, NumPy & Matplotlib',
-    summary: 'Cleaning raw operational datasets, surfacing rolling trends, and plotting clear visual narratives.',
-    motif: 'wave' as const,
+    id: 'data',
+    title: 'Data & Analysis',
+    summary: 'Cleaning messy CSVs, transforming tables, calculating rolling trends, and plotting clear visual summaries.',
+    tools: ['Python', 'Pandas', 'NumPy', 'Matplotlib'],
   },
   {
-    num: '02',
-    area: 'Backend & APIs',
-    headline: 'FastAPI & Django (Learning)',
-    summary: 'Designing structured REST endpoints, authentication flows, and dependable server-side routing.',
-    motif: 'grid' as const,
+    id: 'backend',
+    title: 'Backend & Databases',
+    summary: 'Designing structured REST endpoints, relational schemas, authentication flows, and reliable automated API tests.',
+    tools: ['FastAPI', 'PostgreSQL', 'SQLAlchemy', 'Django (learning)'],
   },
   {
-    num: '03',
-    area: 'Persistence',
-    headline: 'PostgreSQL & SQLAlchemy',
-    summary: 'Normalized relational modeling, consistent queries, and reliable transactional inventory storage.',
-    motif: 'layers' as const,
+    id: 'web',
+    title: 'Web Basics',
+    summary: 'Writing clean semantic HTML, responsive CSS layouts, and foundational JavaScript for interactive dashboards.',
+    tools: ['HTML5', 'CSS3', 'JavaScript (basic)'],
+  },
+];
+
+export const EXPLORING = [
+  {
+    title: 'Django Architecture',
+    note: 'Learning URL routing, ORM queries, views, auth, and project organization alongside my FastAPI work.',
   },
   {
-    num: '04',
-    area: 'Interface & Horizon',
-    headline: 'HTML, CSS, JS (Basic) & AI',
-    summary: 'Calm responsive frontends for analytics views alongside growing curiosity in AI foundations.',
-    motif: 'arc' as const,
+    title: 'AI Foundations',
+    note: 'Building strong math, Python, and data fundamentals to understand modern AI systems from the ground up.',
+  },
+  {
+    title: 'Reliable APIs & Testing',
+    note: 'Focusing on clean REST contracts, database integrity, and automated endpoint tests in RetailPulse.',
   },
 ];

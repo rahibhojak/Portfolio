@@ -1,52 +1,46 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Rahi Bhojak — Architectural Color-Block Monograph
-   Mature High-Contrast Section Rhythm:
-     White Gallery     : #FFFFFF (Primary crisp canvas)
-     Stone Grey        : #E9E9E6 (Editorial statement spread)
-     Ash Grey          : #F2F2EF (Alternating plate & closing surface)
-     Obsidian Black    : #0B0B0C (RetailPulse exhibition & colophon)
-     Graphite Surface  : #141416 (Subtle elevated plate inside Obsidian)
-     Slate Charcoal    : #232326 (Distinct mid-dark grey Django band)
-     Primary Ink       : #0B0B0C
-     Muted Ink (Light) : #52524E
-     Muted Ink (Dark)  : #A6A6AB
-     Wine Accent       : #6E1E2B (Deep muted burgundy — used sparingly)
-     Wine on Dark      : #CFA1A8 (High-contrast muted rose-burgundy blend)
-   Geometry: strict 0px architectural corners · zero drop shadows · 1px rules
+   Rahi Bhojak — Personal Engineering Portfolio
+   Alternating Architectural Color Blocks:
+     Band White     : #FAFAFA (Clean Gallery White)
+     Band PureWhite : #FFFFFF (Crisp White)
+     Band SoftGrey  : #F0F0EE (Warm Architectural Grey)
+     Band Black     : #0F0F11 (Deep Obsidian Black)
+     Band Surface   : #18181B (Subtle Elevated Dark Panel)
+     Band Graphite  : #1E1E21 (Rich Slate Charcoal Grey)
+     Restrained Wine Accent: #881F35 (light) / #E0A3AE (dark)
    ========================================================================== */
 
 :root {
-  --white: #ffffff;
-  --ash: #f2f2ef;
-  --stone: #e9e9e6;
-  --rule-light: #d6d6d1;
+  --white: #fafafa;
+  --pure: #ffffff;
+  --grey: #f0f0ee;
+  --rule-light: #e2e2de;
 
-  --black: #0b0b0c;
-  --obsidian-lift: #141416;
-  --graphite: #232326;
-  --rule-dark: rgba(255, 255, 255, 0.14);
-  --rule-graphite: rgba(255, 255, 255, 0.18);
+  --black: #0f0f11;
+  --panel: #18181b;
+  --graphite: #1e1e21;
+  --rule-dark: #2a2a2f;
 
-  --ink: #0b0b0c;
-  --muted: #52524e;
-  --ink-on-dark: #f7f7f5;
-  --muted-on-dark: #a6a6ab;
+  --ink: #111113;
+  --muted: #55555c;
+  --ink-dark: #f4f4f2;
+  --muted-dark: #a3a3ad;
 
-  --accent: #6e1e2b;
-  --accent-on-dark: #cfa1a8;
+  --accent: #881f35;
+  --accent-dark: #e0a3ae;
 
-  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
-  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', Consolas, monospace;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
 }
 
 @layer base {
   html {
+    font-family: var(--font-sans);
     background-color: var(--white);
     color: var(--ink);
-    font-family: var(--font-sans);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -61,137 +55,84 @@
 
   ::selection {
     background-color: var(--accent);
-    color: var(--white);
+    color: var(--pure);
   }
 
   :focus-visible {
-    outline: 1px solid var(--accent);
-    outline-offset: 4px;
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
   }
 }
 
-.font-editorial {
+.font-editorial-italic {
   font-family: var(--font-serif);
+  font-style: italic;
   font-weight: 400;
-  line-height: 1.04;
 }
 
-.meta-label {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.metric-numeral {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  line-height: 0.94;
-  font-variant-numeric: lining-nums tabular-nums;
-}
-
-.gallery-shell {
+.wrap {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1180px;
   margin-inline: auto;
   padding-inline: 24px;
 }
 
 @media (min-width: 768px) {
-  .gallery-shell {
-    padding-inline: 48px;
+  .wrap {
+    padding-inline: 40px;
   }
 }
 
-/* Crisp 0px architectural micro-mark */
-.micro-sq {
-  display: inline-block;
-  width: 5px;
-  height: 5px;
-  background-color: var(--accent);
-  flex-shrink: 0;
-}
-
-.micro-sq--dark {
-  background-color: var(--accent-on-dark);
-}
-
-/* Refined animated underline link */
-.gallery-link {
-  position: relative;
-  display: inline-block;
-  padding-bottom: 2px;
-  border-bottom: 1px solid currentColor;
-  transition: color 0.22s ease, border-color 0.22s ease;
-}
-
-.gallery-link:hover {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
-}
-
-/* Subtle editorial fade-up reveal */
-.fade-up {
+/* Smooth subtle scroll reveal */
+.reveal-item {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(16px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.fade-up.is-in {
+.reveal-item.is-shown {
   opacity: 1;
   transform: translateY(0);
 }
 
-/* Subtle flowing dashed connector */
-@keyframes flowDash {
-  from { stroke-dashoffset: 16; }
-  to { stroke-dashoffset: 0; }
+/* Clean interactive hover underline */
+.soft-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  transition: color 0.2s ease;
 }
 
-.flow-dash {
-  stroke-dasharray: 4 4;
-  animation: flowDash 1.5s linear infinite;
+.soft-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  background-color: currentColor;
+  opacity: 0.28;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
 }
 
-/* Slow architectural meridian orbit on hero print */
-@keyframes slowOrbit {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+.soft-link:hover {
+  color: var(--accent);
 }
 
-.orbit-ring {
-  transform-origin: 210px 210px;
-  animation: slowOrbit 48s linear infinite;
+.soft-link:hover::after {
+  opacity: 1;
+  background-color: var(--accent);
 }
 
-/* Hairline Specification Table */
-.spec-table {
-  width: 100%;
-  border-collapse: collapse;
+.soft-link--dark:hover {
+  color: var(--accent-dark);
 }
 
-.spec-table th {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted-on-dark);
-  text-align: left;
-  padding: 10px 14px 10px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
-  white-space: nowrap;
-}
-
-.spec-table td {
-  padding: 13px 14px 13px 0;
-  border-bottom: 1px solid var(--rule-dark);
-  font-size: 13.5px;
-  line-height: 1.5;
-  vertical-align: baseline;
+.soft-link--dark:hover::after {
+  background-color: var(--accent-dark);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -199,14 +140,9 @@
     scroll-behavior: auto;
   }
 
-  .fade-up {
+  .reveal-item {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
-  }
-
-  .flow-dash,
-  .orbit-ring {
-    animation: none !important;
   }
 }
