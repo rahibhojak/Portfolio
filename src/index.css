@@ -1,27 +1,41 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   Rahi Bhojak — Architectural Monograph & Swiss Gallery Portfolio
-   Palette:
-     Warm Limestone    : #F7F5F0
-     Soft Travertine   : #EFECE6
-     Espresso Charcoal : #1A1918
-     Warm Stone        : #6E6A63
-     Hairline Rule     : #DCD7CD
-     Terracotta Accent : #8C3B2B
-   Geometry: strict 0px border-radius · zero drop shadows · tonal planes & 1px rules
+   Rahi Bhojak — Architectural Color-Block Monograph
+   Mature High-Contrast Section Rhythm:
+     White Gallery     : #FFFFFF (Primary crisp canvas)
+     Stone Grey        : #E9E9E6 (Editorial statement spread)
+     Ash Grey          : #F2F2EF (Alternating plate & closing surface)
+     Obsidian Black    : #0B0B0C (RetailPulse exhibition & colophon)
+     Graphite Surface  : #141416 (Subtle elevated plate inside Obsidian)
+     Slate Charcoal    : #232326 (Distinct mid-dark grey Django band)
+     Primary Ink       : #0B0B0C
+     Muted Ink (Light) : #52524E
+     Muted Ink (Dark)  : #A6A6AB
+     Wine Accent       : #6E1E2B (Deep muted burgundy — used sparingly)
+     Wine on Dark      : #CFA1A8 (High-contrast muted rose-burgundy blend)
+   Geometry: strict 0px architectural corners · zero drop shadows · 1px rules
    ========================================================================== */
 
 :root {
-  --bg: #f7f5f0;
-  --surface: #efece6;
-  --ink: #1a1918;
-  --muted: #6e6a63;
-  --rule: #dcd7cd;
-  --accent: #8c3b2b;
-  --ink-muted: #a6a097;
-  --ink-rule: rgba(247, 245, 240, 0.16);
-  --accent-light: color-mix(in srgb, #f7f5f0 50%, #8c3b2b 50%);
+  --white: #ffffff;
+  --ash: #f2f2ef;
+  --stone: #e9e9e6;
+  --rule-light: #d6d6d1;
+
+  --black: #0b0b0c;
+  --obsidian-lift: #141416;
+  --graphite: #232326;
+  --rule-dark: rgba(255, 255, 255, 0.14);
+  --rule-graphite: rgba(255, 255, 255, 0.18);
+
+  --ink: #0b0b0c;
+  --muted: #52524e;
+  --ink-on-dark: #f7f7f5;
+  --muted-on-dark: #a6a6ab;
+
+  --accent: #6e1e2b;
+  --accent-on-dark: #cfa1a8;
 
   --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -30,7 +44,7 @@
 
 @layer base {
   html {
-    background-color: var(--bg);
+    background-color: var(--white);
     color: var(--ink);
     font-family: var(--font-sans);
     scroll-behavior: smooth;
@@ -40,14 +54,14 @@
   }
 
   body {
-    background-color: var(--bg);
+    background-color: var(--white);
     color: var(--ink);
     overflow-x: clip;
   }
 
   ::selection {
     background-color: var(--accent);
-    color: var(--bg);
+    color: var(--white);
   }
 
   :focus-visible {
@@ -100,13 +114,17 @@
   flex-shrink: 0;
 }
 
+.micro-sq--dark {
+  background-color: var(--accent-on-dark);
+}
+
 /* Refined animated underline link */
 .gallery-link {
   position: relative;
   display: inline-block;
   padding-bottom: 2px;
   border-bottom: 1px solid currentColor;
-  transition: color 0.25s ease, border-color 0.25s ease;
+  transition: color 0.22s ease, border-color 0.22s ease;
 }
 
 .gallery-link:hover {
@@ -117,9 +135,9 @@
 /* Subtle editorial fade-up reveal */
 .fade-up {
   opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(18px);
+  transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .fade-up.is-in {
@@ -127,7 +145,7 @@
   transform: translateY(0);
 }
 
-/* Subtle flowing dashed connector inside flow diagram */
+/* Subtle flowing dashed connector */
 @keyframes flowDash {
   from { stroke-dashoffset: 16; }
   to { stroke-dashoffset: 0; }
@@ -138,7 +156,7 @@
   animation: flowDash 1.5s linear infinite;
 }
 
-/* Slow architectural arc rotation on hero print */
+/* Slow architectural meridian orbit on hero print */
 @keyframes slowOrbit {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
@@ -149,7 +167,7 @@
   animation: slowOrbit 48s linear infinite;
 }
 
-/* Hairline Specification Table (shown cleanly inside expandable RetailPulse drawer) */
+/* Hairline Specification Table */
 .spec-table {
   width: 100%;
   border-collapse: collapse;
@@ -161,16 +179,16 @@
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-muted);
+  color: var(--muted-on-dark);
   text-align: left;
   padding: 10px 14px 10px 0;
-  border-bottom: 1px solid rgba(247, 245, 240, 0.24);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
   white-space: nowrap;
 }
 
 .spec-table td {
   padding: 13px 14px 13px 0;
-  border-bottom: 1px solid var(--ink-rule);
+  border-bottom: 1px solid var(--rule-dark);
   font-size: 13.5px;
   line-height: 1.5;
   vertical-align: baseline;

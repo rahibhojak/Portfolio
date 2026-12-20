@@ -17,17 +17,18 @@ export function RetailPulsePlate() {
   return (
     <section
       id="work"
+      data-band="black"
       className="w-full py-24 md:py-32"
-      style={{ backgroundColor: 'var(--ink)', color: 'var(--bg)' }}
+      style={{ backgroundColor: 'var(--black)', color: 'var(--ink-on-dark)' }}
     >
       <div className="gallery-shell">
-        {/* Top exhibition folio bar */}
+        {/* Top exhibition bar */}
         <div
           className="flex flex-wrap items-center justify-between gap-4 border-b pb-5"
-          style={{ borderColor: 'var(--ink-rule)' }}
+          style={{ borderColor: 'var(--rule-dark)' }}
         >
-          <span className="meta-label flex items-center gap-2.5" style={{ color: 'var(--ink-muted)' }}>
-            <span className="micro-sq" aria-hidden="true" />
+          <span className="meta-label flex items-center gap-2.5" style={{ color: 'var(--muted-on-dark)' }}>
+            <span className="micro-sq micro-sq--dark" aria-hidden="true" />
             {RETAIL_PULSE.code}
           </span>
 
@@ -37,8 +38,9 @@ export function RetailPulsePlate() {
               onClick={() => setPlateMode('curve')}
               className="meta-label pb-1 transition-colors"
               style={{
-                color: plateMode === 'curve' ? 'var(--bg)' : 'var(--ink-muted)',
-                borderBottom: plateMode === 'curve' ? '1px solid var(--accent)' : '1px solid transparent',
+                color: plateMode === 'curve' ? 'var(--ink-on-dark)' : 'var(--muted-on-dark)',
+                borderBottom:
+                  plateMode === 'curve' ? '1px solid var(--accent-on-dark)' : '1px solid transparent',
               }}
             >
               01 Curve
@@ -48,8 +50,9 @@ export function RetailPulsePlate() {
               onClick={() => setPlateMode('flow')}
               className="meta-label pb-1 transition-colors"
               style={{
-                color: plateMode === 'flow' ? 'var(--bg)' : 'var(--ink-muted)',
-                borderBottom: plateMode === 'flow' ? '1px solid var(--accent)' : '1px solid transparent',
+                color: plateMode === 'flow' ? 'var(--ink-on-dark)' : 'var(--muted-on-dark)',
+                borderBottom:
+                  plateMode === 'flow' ? '1px solid var(--accent-on-dark)' : '1px solid transparent',
               }}
             >
               02 Flow
@@ -57,21 +60,20 @@ export function RetailPulsePlate() {
           </div>
         </div>
 
-        {/* Dramatic Split Exhibition Spread */}
+        {/* Split Exhibition Spread */}
         <div className="mt-14 grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-12">
-          {/* Left Narrative (5 Cols) */}
           <div className="lg:col-span-5">
             <h2 className="font-editorial text-[clamp(3.2rem,6.6vw,5.4rem)] leading-[0.98] tracking-[-0.02em]">
               {RETAIL_PULSE.title}
             </h2>
             <p
               className="font-editorial mt-3 text-[clamp(1.4rem,2.4vw,1.9rem)] italic"
-              style={{ color: 'var(--accent-light)' }}
+              style={{ color: 'var(--accent-on-dark)' }}
             >
               {RETAIL_PULSE.subtitle}
             </p>
 
-            <p className="mt-7 max-w-[42ch] text-[15px] leading-[1.7]" style={{ color: 'var(--ink-muted)' }}>
+            <p className="mt-7 max-w-[42ch] text-[15px] leading-[1.7]" style={{ color: 'var(--muted-on-dark)' }}>
               {RETAIL_PULSE.pitch}
             </p>
 
@@ -80,11 +82,11 @@ export function RetailPulsePlate() {
                 type="button"
                 onClick={() => setSpecOpen((prev) => !prev)}
                 aria-expanded={specOpen}
-                className="meta-label inline-flex items-center gap-3 border px-5 py-3.5 transition-colors hover:border-[#8C3B2B] hover:bg-[#8C3B2B]"
+                className="meta-label inline-flex items-center gap-3 border px-5 py-3.5 transition-colors hover:border-[#6E1E2B] hover:bg-[#6E1E2B]"
                 style={{
-                  borderColor: specOpen ? 'var(--accent)' : 'rgba(247,245,240,0.4)',
+                  borderColor: specOpen ? 'var(--accent)' : 'rgba(255,255,255,0.34)',
                   backgroundColor: specOpen ? 'var(--accent)' : 'transparent',
-                  color: 'var(--bg)',
+                  color: 'var(--ink-on-dark)',
                 }}
               >
                 {specOpen ? 'Hide Specification —' : 'Inspect Specification +'}
@@ -93,35 +95,35 @@ export function RetailPulsePlate() {
                 href={PROFILE.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="meta-label pb-1 transition-colors hover:text-[#F7F5F0]"
-                style={{ color: 'var(--ink-muted)', borderBottom: '1px solid var(--ink-rule)' }}
+                className="meta-label pb-1 transition-colors hover:text-white"
+                style={{ color: 'var(--muted-on-dark)', borderBottom: '1px solid var(--rule-dark)' }}
               >
                 GitHub ↗
               </a>
             </div>
           </div>
 
-          {/* Right Interactive Gallery Plate (7 Cols) */}
+          {/* Interactive Obsidian-Lift Data Plate */}
           <div
             className="border p-6 sm:p-8 lg:col-span-7"
-            style={{ borderColor: 'var(--ink-rule)', backgroundColor: 'rgba(247, 245, 240, 0.025)' }}
+            style={{ borderColor: 'var(--rule-dark)', backgroundColor: 'var(--obsidian-lift)' }}
           >
             {plateMode === 'curve' ? (
               <>
                 <div className="mb-8 flex flex-wrap items-end justify-between gap-6">
                   <div>
-                    <p className="meta-label" style={{ color: 'var(--ink-muted)' }}>
+                    <p className="meta-label" style={{ color: 'var(--muted-on-dark)' }}>
                       ILLUSTRATIVE SAMPLE · {selected.month}
                     </p>
-                    <p className="metric-numeral mt-2 text-[clamp(2.6rem,4.6vw,3.8rem)]" style={{ color: 'var(--bg)' }}>
+                    <p className="metric-numeral mt-2 text-[clamp(2.6rem,4.6vw,3.8rem)]" style={{ color: 'var(--ink-on-dark)' }}>
                       {selected.sales}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="meta-label" style={{ color: 'var(--accent-light)' }}>
+                    <p className="meta-label" style={{ color: 'var(--accent-on-dark)' }}>
                       {selected.trend}
                     </p>
-                    <p className="meta-label mt-1" style={{ color: 'var(--ink-muted)' }}>
+                    <p className="meta-label mt-1" style={{ color: 'var(--muted-on-dark)' }}>
                       Restocked: {selected.stocked}
                     </p>
                   </div>
@@ -134,9 +136,9 @@ export function RetailPulsePlate() {
                   aria-label="Smooth illustrative sales velocity and replenishment curve"
                 >
                   <defs>
-                    <linearGradient id="rpTerracotta" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#8C3B2B" stopOpacity="0.45" />
-                      <stop offset="100%" stopColor="#8C3B2B" stopOpacity="0" />
+                    <linearGradient id="rpWineGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#6E1E2B" stopOpacity="0.52" />
+                      <stop offset="100%" stopColor="#6E1E2B" stopOpacity="0" />
                     </linearGradient>
                   </defs>
 
@@ -147,20 +149,20 @@ export function RetailPulsePlate() {
                       y1={y}
                       x2="488"
                       y2={y}
-                      stroke="rgba(247,245,240,0.1)"
+                      stroke="rgba(255,255,255,0.09)"
                       strokeWidth="1"
                     />
                   ))}
 
-                  <path d={AREA_PATH} fill="url(#rpTerracotta)" />
+                  <path d={AREA_PATH} fill="url(#rpWineGrad)" />
                   <path
                     d={RESTOCK_PATH}
                     fill="none"
-                    stroke="#8C3B2B"
-                    strokeWidth="1.5"
+                    stroke="#CFA1A8"
+                    strokeWidth="1.4"
                     strokeDasharray="4 6"
                   />
-                  <path d={MAIN_PATH} fill="none" stroke="#F7F5F0" strokeWidth="1.8" />
+                  <path d={MAIN_PATH} fill="none" stroke="#FFFFFF" strokeWidth="1.8" />
 
                   {RETAIL_PULSE.curve.map((pt, i) => {
                     const active = i === monthIdx;
@@ -177,7 +179,7 @@ export function RetailPulsePlate() {
                             y1={pt.y}
                             x2={pt.x}
                             y2="198"
-                            stroke="rgba(247,245,240,0.22)"
+                            stroke="rgba(255,255,255,0.2)"
                             strokeWidth="1"
                           />
                         )}
@@ -186,8 +188,8 @@ export function RetailPulsePlate() {
                           y={pt.y - (active ? 4 : 2.5)}
                           width={active ? 8 : 5}
                           height={active ? 8 : 5}
-                          fill={active ? '#F7F5F0' : '#1A1918'}
-                          stroke={active ? '#F7F5F0' : '#A6A097'}
+                          fill={active ? '#FFFFFF' : '#141416'}
+                          stroke={active ? '#FFFFFF' : '#A6A6AB'}
                           strokeWidth="1.4"
                         />
                       </g>
@@ -197,7 +199,7 @@ export function RetailPulsePlate() {
 
                 <div
                   className="mt-5 flex items-center justify-between border-t pt-4"
-                  style={{ borderColor: 'var(--ink-rule)' }}
+                  style={{ borderColor: 'var(--rule-dark)' }}
                 >
                   {RETAIL_PULSE.curve.map((pt, i) => (
                     <button
@@ -206,8 +208,9 @@ export function RetailPulsePlate() {
                       onClick={() => setMonthIdx(i)}
                       className="meta-label px-1 py-1 transition-colors"
                       style={{
-                        color: i === monthIdx ? 'var(--bg)' : 'var(--ink-muted)',
-                        borderBottom: i === monthIdx ? '1px solid var(--accent)' : '1px solid transparent',
+                        color: i === monthIdx ? 'var(--ink-on-dark)' : 'var(--muted-on-dark)',
+                        borderBottom:
+                          i === monthIdx ? '1px solid var(--accent-on-dark)' : '1px solid transparent',
                       }}
                     >
                       {pt.month}
@@ -216,26 +219,26 @@ export function RetailPulsePlate() {
                 </div>
               </>
             ) : (
-              <div className="grid grid-cols-1 gap-px sm:grid-cols-2" style={{ backgroundColor: 'var(--ink-rule)' }}>
+              <div className="grid grid-cols-1 gap-px sm:grid-cols-2" style={{ backgroundColor: 'var(--rule-dark)' }}>
                 {RETAIL_PULSE.flow.map((item) => (
                   <div
                     key={item.step}
                     className="flex flex-col justify-between gap-6 p-6"
-                    style={{ backgroundColor: 'var(--ink)' }}
+                    style={{ backgroundColor: 'var(--black)' }}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="meta-label" style={{ color: 'var(--accent-light)' }}>
+                      <span className="meta-label" style={{ color: 'var(--accent-on-dark)' }}>
                         {item.step}
                       </span>
                       <svg viewBox="0 0 28 10" className="h-2.5 w-7" fill="none" aria-hidden="true">
-                        <line x1="0" y1="5" x2="26" y2="5" stroke="#8C3B2B" strokeWidth="1" className="flow-dash" />
+                        <line x1="0" y1="5" x2="26" y2="5" stroke="#CFA1A8" strokeWidth="1" className="flow-dash" />
                       </svg>
                     </div>
                     <div>
-                      <h3 className="font-editorial text-[28px] leading-[1.08]" style={{ color: 'var(--bg)' }}>
+                      <h3 className="font-editorial text-[28px] leading-[1.08]" style={{ color: 'var(--ink-on-dark)' }}>
                         {item.title}
                       </h3>
-                      <p className="mt-2 text-[13px]" style={{ color: 'var(--ink-muted)' }}>
+                      <p className="mt-2 text-[13px]" style={{ color: 'var(--muted-on-dark)' }}>
                         {item.detail}
                       </p>
                     </div>
@@ -246,33 +249,30 @@ export function RetailPulsePlate() {
           </div>
         </div>
 
-        {/* Expandable Specification Drawer (Hidden by default so page stays airy & editorial) */}
+        {/* Expandable Specification Drawer */}
         {specOpen && (
-          <div
-            className="mt-14 border-t pt-12"
-            style={{ borderColor: 'var(--ink-rule)' }}
-          >
+          <div className="mt-14 border-t pt-12" style={{ borderColor: 'var(--rule-dark)' }}>
             <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
               <div>
-                <p className="meta-label mb-3" style={{ color: 'var(--accent-light)' }}>
+                <p className="meta-label mb-3" style={{ color: 'var(--accent-on-dark)' }}>
                   01 · Problem
                 </p>
-                <p className="text-[14.5px] leading-[1.72]" style={{ color: 'var(--ink-muted)' }}>
+                <p className="text-[14.5px] leading-[1.72]" style={{ color: 'var(--muted-on-dark)' }}>
                   {RETAIL_PULSE.problem}
                 </p>
               </div>
               <div>
-                <p className="meta-label mb-3" style={{ color: 'var(--accent-light)' }}>
+                <p className="meta-label mb-3" style={{ color: 'var(--accent-on-dark)' }}>
                   02 · Methodology
                 </p>
-                <p className="text-[14.5px] leading-[1.72]" style={{ color: 'var(--ink-muted)' }}>
+                <p className="text-[14.5px] leading-[1.72]" style={{ color: 'var(--muted-on-dark)' }}>
                   {RETAIL_PULSE.methodology}
                 </p>
               </div>
             </div>
 
             <div className="mt-12 overflow-x-auto">
-              <p className="meta-label mb-3" style={{ color: 'var(--bg)' }}>
+              <p className="meta-label mb-3" style={{ color: 'var(--ink-on-dark)' }}>
                 REST API Specification
               </p>
               <table className="spec-table min-w-[560px]">
@@ -288,14 +288,14 @@ export function RetailPulsePlate() {
                     <tr key={ep.path}>
                       <td
                         className="font-mono text-[11px] tracking-[0.08em]"
-                        style={{ color: ep.method === 'POST' ? 'var(--accent-light)' : 'var(--ink-muted)' }}
+                        style={{ color: ep.method === 'POST' ? 'var(--accent-on-dark)' : 'var(--muted-on-dark)' }}
                       >
                         {ep.method}
                       </td>
-                      <td className="font-mono text-[12.5px]" style={{ color: 'var(--bg)' }}>
+                      <td className="font-mono text-[12.5px]" style={{ color: 'var(--ink-on-dark)' }}>
                         {ep.path}
                       </td>
-                      <td style={{ color: 'var(--ink-muted)' }}>{ep.purpose}</td>
+                      <td style={{ color: 'var(--muted-on-dark)' }}>{ep.purpose}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -304,16 +304,16 @@ export function RetailPulsePlate() {
 
             <div
               className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t pt-6"
-              style={{ borderColor: 'var(--ink-rule)' }}
+              style={{ borderColor: 'var(--rule-dark)' }}
             >
-              <span className="meta-label" style={{ color: 'var(--ink-muted)' }}>
+              <span className="meta-label" style={{ color: 'var(--muted-on-dark)' }}>
                 {RETAIL_PULSE.stack}
               </span>
               <button
                 type="button"
                 onClick={() => setSpecOpen(false)}
-                className="meta-label transition-colors hover:text-[#F7F5F0]"
-                style={{ color: 'var(--accent-light)' }}
+                className="meta-label transition-colors hover:text-white"
+                style={{ color: 'var(--accent-on-dark)' }}
               >
                 Collapse —
               </button>
