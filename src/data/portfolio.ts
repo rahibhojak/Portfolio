@@ -21,61 +21,6 @@ export const NAV_LINKS = [
   { id: 'contact', label: 'Contact' },
 ] as const;
 
-export interface CodeLine {
-  text: string;
-  tone?: 'plain' | 'comment' | 'key' | 'accent';
-}
-
-export const HERO_FILES: { name: string; caption: string; lines: CodeLine[] }[] = [
-  {
-    name: 'about.py',
-    caption: 'Python 3 · profile',
-    lines: [
-      { text: '# Quick intro', tone: 'comment' },
-      { text: 'rahi = {', tone: 'plain' },
-      { text: '    "university": "P P Savani University",', tone: 'key' },
-      { text: '    "year": "3rd year (graduating 2028)",', tone: 'key' },
-      { text: '    "location": "Surat, Gujarat",', tone: 'key' },
-      { text: '    "interests": ["AI", "Data", "Backend"],', tone: 'accent' },
-      { text: '    "building": "RetailPulse",', tone: 'accent' },
-      { text: '    "learning": "Django",', tone: 'key' },
-      { text: '}', tone: 'plain' },
-    ],
-  },
-  {
-    name: 'stack.py',
-    caption: 'Core tools',
-    lines: [
-      { text: '# What I actually reach for', tone: 'comment' },
-      { text: 'data = ["Python", "Pandas", "NumPy", "Matplotlib"]', tone: 'accent' },
-      { text: '', tone: 'plain' },
-      { text: 'backend = {', tone: 'plain' },
-      { text: '    "api": "FastAPI",', tone: 'key' },
-      { text: '    "database": "PostgreSQL",', tone: 'key' },
-      { text: '    "orm": "SQLAlchemy",', tone: 'key' },
-      { text: '    "studying": "Django",', tone: 'accent' },
-      { text: '}', tone: 'plain' },
-      { text: '', tone: 'plain' },
-      { text: 'web = ["HTML", "CSS", "JavaScript (basic)"]', tone: 'key' },
-    ],
-  },
-  {
-    name: 'now.py',
-    caption: '2026 focus',
-    lines: [
-      { text: '# What I am focused on right now', tone: 'comment' },
-      { text: 'current_focus = [', tone: 'plain' },
-      { text: '    "Shipping RetailPulse API & dashboard",', tone: 'accent' },
-      { text: '    "Writing cleaner Pandas data pipelines",', tone: 'key' },
-      { text: '    "Learning Django backend architecture",', tone: 'key' },
-      { text: '    "Exploring AI foundations",', tone: 'key' },
-      { text: ']', tone: 'plain' },
-      { text: '', tone: 'plain' },
-      { text: 'open_to = "Internships & collaborations"', tone: 'accent' },
-    ],
-  },
-];
-
 export const TIMELINE = [
   {
     when: '2026 — Now',

@@ -13,17 +13,18 @@ import { EXPLORING, NAV_LINKS, PROFILE, RETAIL_PULSE, SKILLS, TIMELINE } from '.
 import { BlurReveal } from './components/BlurReveal';
 import { CustomCursor } from './components/CustomCursor';
 import { FloatingDock } from './components/FloatingDock';
-import { HeroEditor } from './components/HeroEditor';
+import { RetailPulseModal } from './components/RetailPulseModal';
 import { ScrubAbout } from './components/ScrubAbout';
 
 export function App() {
   const [activeId, setActiveId] = useState('');
   const [dockDark, setDockDark] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const lenisRef = useRef<Lenis | null>(null);
   const copyTimer = useRef<number | null>(null);
 
-  // Subtle scroll-velocity kinetic blur on major display headlines
+  // Subtle scroll-velocity kinetic blur on display titles
   const { scrollY } = useScroll();
   const scrollVelocity = useVelocity(scrollY);
   const smoothVelocity = useSpring(scrollVelocity, { damping: 42, stiffness: 300 });
@@ -58,6 +59,20 @@ export function App() {
       lenisRef.current = null;
     };
   }, []);
+
+  // Lock background scroll while modal popup is open
+  useEffect(() => {
+    if (modalOpen) {
+      document.body.style.overflow = 'hidden';
+      lenisRef.current?.stop();
+    } else {
+      document.body.style.overflow = '';
+      lenisRef.current?.start();
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [modalOpen]);
 
   // Track active section + auto-switch floating dock light/dark frosted glass
   useEffect(() => {
@@ -142,98 +157,123 @@ export function App() {
         {/* Rich Floating Glass Dock Navbar */}
         <FloatingDock activeId={activeId} onDark={dockDark} onNavigate={handleNavigate} />
 
+        {/* In-Page RetailPulse Detail Popup Modal */}
+        <RetailPulseModal open={modalOpen} onClose={() => setModalOpen(false)} />
+
         <main>
           {/* ================================================================
-              BAND 1 — OFF-WHITE (#FAFAFA) · Spacious Personal Hero
+              BAND 1 — OFF-WHITE (#FAFAFA) · Pure, Spacious Personal Hero
               ================================================================ */}
           <section
             data-band="white"
-            className="flex min-h-[100svh] w-full items-center pt-32 pb-24 md:pt-36 md:pb-28"
+            className="flex min-h-[100svh] w-full flex-col justify-center pt-32 pb-24 md:pt-36 md:pb-28"
             style={{ backgroundColor: 'var(--white)' }}
           >
-            <div className="wrap grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-16">
-              <div className="lg:col-span-6">
-                <motion.p
-                  initial={{ opacity: 0, y: 12, filter: 'blur(8px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                  className="text-[15px] font-semibold"
-                  style={{ color: 'var(--accent)' }}
-                >
-                  Hey, I&rsquo;m {PROFILE.fullName}.
-                </motion.p>
-
-                <motion.div
-                  initial={{ opacity: 0, y: 20, filter: 'blur(14px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  transition={{ duration: 0.9, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <motion.h1
-                    style={{ filter: kineticBlur }}
-                    className="mt-5 text-[clamp(2.85rem,5.4vw,4.4rem)] leading-[1.06] font-extrabold tracking-[-0.038em]"
-                  >
-                    I build with{' '}
-                    <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent)' }}>
-                      Python,
-                    </span>{' '}
-                    data &amp; backend code.
-                  </motion.h1>
-                </motion.div>
-
-                <motion.p
-                  initial={{ opacity: 0, y: 16, filter: 'blur(10px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  transition={{ duration: 0.85, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                  className="mt-7 max-w-[44ch] text-[16.5px] leading-[1.72]"
-                  style={{ color: 'var(--muted)' }}
-                >
-                  3rd-year student at{' '}
-                  <strong className="font-semibold" style={{ color: 'var(--ink)' }}>
-                    {PROFILE.university}
-                  </strong>{' '}
-                  (Class of {PROFILE.graduation}) in {PROFILE.location}. I love turning messy data
-                  into clean pipelines, clear visuals, and dependable APIs.
-                </motion.p>
-
-                <motion.div
-                  initial={{ opacity: 0, y: 16, filter: 'blur(10px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  transition={{ duration: 0.85, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                  className="mt-10 flex flex-wrap items-center gap-4"
-                >
-                  <button
-                    type="button"
-                    onClick={() => handleNavigate('project')}
-                    data-cursor="Explore"
-                    className="inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-semibold transition-colors hover:!bg-[#881F35]"
-                    style={{ backgroundColor: 'var(--black)', color: 'var(--pure)' }}
-                  >
-                    See my project ↓
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCopy}
-                    data-cursor={copied ? 'Copied!' : 'Copy'}
-                    className="inline-flex items-center gap-2 rounded-full border px-5 py-3.5 text-[14px] font-semibold transition-colors hover:border-[#881F35] hover:text-[#881F35]"
-                    style={{
-                      backgroundColor: 'var(--pure)',
-                      borderColor: copied ? 'var(--accent)' : 'var(--rule-light)',
-                      color: copied ? 'var(--accent)' : 'var(--ink)',
-                    }}
-                  >
-                    {copied ? 'Email copied' : 'Copy email'}
-                    {copied ? <Check size={14} /> : <Copy size={13} />}
-                  </button>
-                </motion.div>
-              </div>
+            <div className="wrap flex flex-col items-center text-center">
+              <motion.p
+                initial={{ opacity: 0, y: 12, filter: 'blur(8px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                className="text-[15px] font-semibold"
+                style={{ color: 'var(--accent)' }}
+              >
+                Hey, I&rsquo;m {PROFILE.fullName}
+              </motion.p>
 
               <motion.div
-                initial={{ opacity: 0, y: 24, filter: 'blur(14px)' }}
+                initial={{ opacity: 0, y: 22, filter: 'blur(16px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                transition={{ duration: 0.95, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="lg:col-span-6"
+                transition={{ duration: 0.95, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                className="max-w-[16ch]"
               >
-                <HeroEditor />
+                <motion.h1
+                  style={{ filter: kineticBlur }}
+                  className="mt-6 text-[clamp(3.1rem,7.8vw,6.4rem)] leading-[1.03] font-extrabold tracking-[-0.042em]"
+                >
+                  Building with{' '}
+                  <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent)' }}>
+                    Python,
+                  </span>{' '}
+                  data &amp; backend.
+                </motion.h1>
+              </motion.div>
+
+              <motion.p
+                initial={{ opacity: 0, y: 16, filter: 'blur(10px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 0.85, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-8 max-w-[52ch] text-[clamp(16px,1.5vw,18.5px)] leading-[1.72]"
+                style={{ color: 'var(--muted)' }}
+              >
+                3rd-year student at{' '}
+                <strong className="font-semibold" style={{ color: 'var(--ink)' }}>
+                  {PROFILE.university}
+                </strong>{' '}
+                in {PROFILE.location}, graduating in {PROFILE.graduation}. Turning raw datasets
+                into clear visuals, clean pipelines, and dependable APIs.
+              </motion.p>
+
+              <motion.div
+                initial={{ opacity: 0, y: 16, filter: 'blur(10px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 0.85, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="mt-11 flex flex-wrap items-center justify-center gap-4"
+              >
+                <button
+                  type="button"
+                  onClick={() => handleNavigate('project')}
+                  data-cursor="Explore"
+                  className="inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-[14.5px] font-semibold transition-colors hover:!bg-[#881F35]"
+                  style={{ backgroundColor: 'var(--black)', color: 'var(--pure)' }}
+                >
+                  View RetailPulse ↓
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  data-cursor={copied ? 'Copied!' : 'Copy'}
+                  className="inline-flex items-center gap-2 rounded-full border px-6 py-3.5 text-[14.5px] font-semibold transition-colors hover:border-[#881F35] hover:text-[#881F35]"
+                  style={{
+                    backgroundColor: 'var(--pure)',
+                    borderColor: copied ? 'var(--accent)' : 'var(--rule-light)',
+                    color: copied ? 'var(--accent)' : 'var(--ink)',
+                  }}
+                >
+                  {copied ? 'Email copied' : PROFILE.email}
+                  {copied ? <Check size={14} /> : <Copy size={13} />}
+                </button>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.8, delay: 0.36 }}
+                className="mt-12 flex flex-wrap items-center justify-center gap-6 text-[13.5px] font-medium"
+                style={{ color: 'var(--muted)' }}
+              >
+                <a
+                  href={PROFILE.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="GitHub"
+                  className="soft-link"
+                  style={{ color: 'var(--ink)' }}
+                >
+                  GitHub ↗
+                </a>
+                <span aria-hidden="true">·</span>
+                <a
+                  href={PROFILE.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="LinkedIn"
+                  className="soft-link"
+                  style={{ color: 'var(--ink)' }}
+                >
+                  LinkedIn ↗
+                </a>
+                <span aria-hidden="true">·</span>
+                <span>Class of {PROFILE.graduation}</span>
               </motion.div>
             </div>
           </section>
@@ -280,8 +320,7 @@ export function App() {
           </section>
 
           {/* ================================================================
-              BAND 3 — OBSIDIAN BLACK (#0F0F11) · Compact Clickable Project
-              (Details open in a BRAND-NEW TAB at ./retailpulse.html)
+              BAND 3 — OBSIDIAN BLACK (#0F0F11) · Compact Project → Popup Modal
               ================================================================ */}
           <section
             id="project"
@@ -295,18 +334,17 @@ export function App() {
                   02 — Project
                 </p>
                 <span className="font-mono text-[11.5px]" style={{ color: 'var(--muted-dark)' }}>
-                  Opens full case study in a new tab
+                  Click to open full details
                 </span>
               </BlurReveal>
 
-              {/* Compact Clickable Project Card ONLY — zero details dumped on main page */}
+              {/* Compact Clickable Project Card — opens in-page popup modal */}
               <BlurReveal delay={0.08} className="mt-10">
-                <a
-                  href="./retailpulse.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cursor="Open ↗"
-                  className="group flex flex-col justify-between gap-8 rounded-[20px] border p-8 transition-all duration-300 hover:-translate-y-1 hover:border-[#E0A3AE]/60 md:flex-row md:items-center md:p-12"
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(true)}
+                  data-cursor="View"
+                  className="group flex w-full flex-col justify-between gap-8 rounded-[20px] border p-8 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#E0A3AE]/60 md:flex-row md:items-center md:p-12"
                   style={{
                     backgroundColor: 'var(--panel)',
                     borderColor: 'var(--rule-dark)',
@@ -327,19 +365,17 @@ export function App() {
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-3">
-                    <span
-                      className="inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-semibold transition-colors group-hover:!bg-[#E0A3AE] group-hover:!text-[#0F0F11]"
-                      style={{
-                        backgroundColor: 'var(--ink-dark)',
-                        color: 'var(--black)',
-                      }}
-                    >
-                      Open project
-                      <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </span>
-                  </div>
-                </a>
+                  <span
+                    className="inline-flex shrink-0 items-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-semibold transition-colors group-hover:!bg-[#E0A3AE] group-hover:!text-[#0F0F11]"
+                    style={{
+                      backgroundColor: 'var(--ink-dark)',
+                      color: 'var(--black)',
+                    }}
+                  >
+                    View details
+                    <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </span>
+                </button>
               </BlurReveal>
             </div>
           </section>
