@@ -2,38 +2,43 @@
 
 /* ==========================================================================
    Rahi Bhojak — Personal Engineering Portfolio
-   Alternating Architectural Color Blocks:
-     Band White     : #FAFAFA (Clean Gallery White)
-     Band PureWhite : #FFFFFF (Crisp White)
-     Band SoftGrey  : #F0F0EE (Warm Architectural Grey)
-     Band Black     : #0F0F11 (Deep Obsidian Black)
-     Band Surface   : #18181B (Subtle Elevated Dark Panel)
-     Band Graphite  : #1E1E21 (Rich Slate Charcoal Grey)
-     Restrained Wine Accent: #881F35 (light) / #E0A3AE (dark)
+   Alternating Architectural Bands:
+     Off-White  : #FAFAFA (Hero)
+     Soft Grey  : #F0F0EE (About & Contact)
+     Obsidian   : #0F0F11 (RetailPulse & Footer)
+     Panel Dark : #18181B (Interactive UI surfaces)
+     Pure White : #FFFFFF (Skills)
+     Graphite   : #1E1E21 (Currently Learning)
+     Wine Accent: #881F35 (light) / #E0A3AE (dark)
    ========================================================================== */
 
 :root {
   --white: #fafafa;
   --pure: #ffffff;
   --grey: #f0f0ee;
-  --rule-light: #e2e2de;
+  --rule-light: #e0e0dc;
 
   --black: #0f0f11;
   --panel: #18181b;
   --graphite: #1e1e21;
-  --rule-dark: #2a2a2f;
+  --rule-dark: #2b2b31;
 
   --ink: #111113;
-  --muted: #55555c;
+  --muted: #54545b;
   --ink-dark: #f4f4f2;
-  --muted-dark: #a3a3ad;
+  --muted-dark: #a6a6b0;
 
   --accent: #881f35;
   --accent-dark: #e0a3ae;
+  --accent-soft: rgba(136, 31, 53, 0.08);
+  --accent-dark-soft: rgba(224, 163, 174, 0.14);
 
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono', Consolas, monospace;
+
+  --shadow-dock-light: 0 18px 46px -18px rgba(15, 15, 17, 0.18), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  --shadow-dock-dark: 0 20px 50px -18px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
 }
 
 @layer base {
@@ -41,15 +46,12 @@
     font-family: var(--font-sans);
     background-color: var(--white);
     color: var(--ink);
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
   body {
-    background-color: var(--white);
-    color: var(--ink);
     overflow-x: clip;
   }
 
@@ -63,6 +65,11 @@
     outline-offset: 3px;
     border-radius: 6px;
   }
+}
+
+html.custom-cursor-on,
+html.custom-cursor-on * {
+  cursor: none !important;
 }
 
 .font-editorial-italic {
@@ -80,30 +87,28 @@
 
 @media (min-width: 768px) {
   .wrap {
-    padding-inline: 40px;
+    padding-inline: 44px;
   }
 }
 
-/* Smooth subtle scroll reveal */
-.reveal-item {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+/* Whisper-light organic texture */
+.subtle-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.024;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
 }
 
-.reveal-item.is-shown {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Clean interactive hover underline */
+/* Refined animated underline link */
 .soft-link {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  transition: color 0.2s ease;
+  transition: color 0.22s ease;
 }
 
 .soft-link::after {
@@ -114,8 +119,8 @@
   bottom: -2px;
   height: 1.5px;
   background-color: currentColor;
-  opacity: 0.28;
-  transition: opacity 0.2s ease, background-color 0.2s ease;
+  opacity: 0.26;
+  transition: opacity 0.22s ease, background-color 0.22s ease;
 }
 
 .soft-link:hover {
@@ -135,14 +140,16 @@
   background-color: var(--accent-dark);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
+/* Lenis smooth scroll styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
 
-  .reveal-item {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
 }

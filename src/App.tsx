@@ -1,73 +1,82 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { EXPLORING, NAV_LINKS, PROFILE, SKILLS, TIMELINE } from './data/portfolio';
+import {
+  MotionConfig,
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useVelocity,
+} from 'framer-motion';
+import Lenis from 'lenis';
+import { ArrowUpRight, Check, Copy } from 'lucide-react';
+import { EXPLORING, NAV_LINKS, PROFILE, RETAIL_PULSE, SKILLS, TIMELINE } from './data/portfolio';
+import { BlurReveal } from './components/BlurReveal';
+import { CustomCursor } from './components/CustomCursor';
+import { FloatingDock } from './components/FloatingDock';
 import { HeroEditor } from './components/HeroEditor';
-import { RetailPulsePlate } from './components/RetailPulsePlate';
-
-type BandTone = 'white' | 'pure' | 'grey' | 'black' | 'graphite';
-
-const HEADER_THEME: Record<BandTone, { bg: string; border: string; ink: string; muted: string; accent: string }> = {
-  white: {
-    bg: 'rgba(250, 250, 250, 0.9)',
-    border: 'var(--rule-light)',
-    ink: 'var(--ink)',
-    muted: 'var(--muted)',
-    accent: 'var(--accent)',
-  },
-  pure: {
-    bg: 'rgba(255, 255, 255, 0.9)',
-    border: 'var(--rule-light)',
-    ink: 'var(--ink)',
-    muted: 'var(--muted)',
-    accent: 'var(--accent)',
-  },
-  grey: {
-    bg: 'rgba(240, 240, 238, 0.9)',
-    border: 'var(--rule-light)',
-    ink: 'var(--ink)',
-    muted: 'var(--muted)',
-    accent: 'var(--accent)',
-  },
-  black: {
-    bg: 'rgba(15, 15, 17, 0.9)',
-    border: 'var(--rule-dark)',
-    ink: 'var(--ink-dark)',
-    muted: 'var(--muted-dark)',
-    accent: 'var(--accent-dark)',
-  },
-  graphite: {
-    bg: 'rgba(30, 30, 33, 0.9)',
-    border: 'var(--rule-dark)',
-    ink: 'var(--ink-dark)',
-    muted: 'var(--muted-dark)',
-    accent: 'var(--accent-dark)',
-  },
-};
+import { ScrubAbout } from './components/ScrubAbout';
 
 export function App() {
-  const [bandTone, setBandTone] = useState<BandTone>('white');
   const [activeId, setActiveId] = useState('');
+  const [dockDark, setDockDark] = useState(false);
   const [copied, setCopied] = useState(false);
+  const lenisRef = useRef<Lenis | null>(null);
   const copyTimer = useRef<number | null>(null);
 
+  // Subtle scroll-velocity kinetic blur on major display headlines
+  const { scrollY } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
+  const smoothVelocity = useSpring(scrollVelocity, { damping: 42, stiffness: 300 });
+  const kineticBlur = useTransform(smoothVelocity, (v) => {
+    const px = Math.min(Math.abs(v) / 680, 3.0);
+    return `blur(${px.toFixed(2)}px)`;
+  });
+
+  // Lenis buttery smooth scrolling
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.4,
+    });
+    lenisRef.current = lenis;
+
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  // Track active section + auto-switch floating dock light/dark frosted glass
   useEffect(() => {
     const onScroll = () => {
       const bands = Array.from(document.querySelectorAll<HTMLElement>('[data-band]'));
-      let current: BandTone = 'white';
       for (const el of bands) {
         const rect = el.getBoundingClientRect();
-        if (rect.top <= 68 && rect.bottom > 68) {
-          current = (el.dataset.band as BandTone) || 'white';
+        if (rect.top <= 48 && rect.bottom > 48) {
+          const b = el.dataset.band;
+          setDockDark(b === 'black' || b === 'graphite');
           break;
         }
       }
-      setBandTone(current);
+      if (window.scrollY < 180) setActiveId('');
     };
+
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
-  useEffect(() => {
     const els = NAV_LINKS.map((n) => document.getElementById(n.id)).filter(Boolean) as HTMLElement[];
     const navObs = new IntersectionObserver(
       (entries) => {
@@ -75,28 +84,26 @@ export function App() {
           if (e.isIntersecting) setActiveId(e.target.id);
         });
       },
-      { rootMargin: '-28% 0px -56% 0px', threshold: 0 },
+      { rootMargin: '-32% 0px -54% 0px', threshold: 0 },
     );
     els.forEach((el) => navObs.observe(el));
 
-    const reveals = document.querySelectorAll('.reveal-item');
-    const revObs = new IntersectionObserver(
-      (entries, obs) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            e.target.classList.add('is-shown');
-            obs.unobserve(e.target);
-          }
-        });
-      },
-      { rootMargin: '0px 0px -6% 0px', threshold: 0.08 },
-    );
-    reveals.forEach((el) => revObs.observe(el));
-
     return () => {
+      window.removeEventListener('scroll', onScroll);
       navObs.disconnect();
-      revObs.disconnect();
     };
+  }, []);
+
+  const handleNavigate = useCallback((id: string) => {
+    if (id === 'top') {
+      if (lenisRef.current) lenisRef.current.scrollTo(0, { duration: 1.1 });
+      else window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const target = document.getElementById(id);
+    if (!target) return;
+    if (lenisRef.current) lenisRef.current.scrollTo(target, { offset: -40, duration: 1.15 });
+    else target.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
   const handleCopy = useCallback(async () => {
@@ -126,345 +133,409 @@ export function App() {
     }
   }, []);
 
-  const header = HEADER_THEME[bandTone];
-
   return (
-    <div id="top" className="min-h-screen" style={{ backgroundColor: 'var(--white)', color: 'var(--ink)' }}>
-      {/* Clean Adaptive Top Navbar */}
-      <header
-        className="sticky top-0 z-40 border-b backdrop-blur-md transition-colors duration-300"
-        style={{ backgroundColor: header.bg, borderColor: header.border }}
-      >
-        <div className="wrap flex h-[66px] items-center justify-between gap-4">
-          <a href="#top" className="flex items-center gap-2.5" style={{ color: header.ink }}>
-            <span className="text-[17px] font-extrabold tracking-[-0.03em]">
-              {PROFILE.firstName}{' '}
-              <span className="font-editorial-italic text-[19px]" style={{ color: header.accent }}>
-                {PROFILE.lastName}
-              </span>
-            </span>
-          </a>
+    <MotionConfig reducedMotion="user">
+      <div id="top" className="relative min-h-screen" style={{ backgroundColor: 'var(--white)', color: 'var(--ink)' }}>
+        <div className="subtle-grain" aria-hidden="true" />
+        <CustomCursor />
 
-          <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex">
-            {NAV_LINKS.map((item) => {
-              const active = activeId === item.id;
-              return (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  className="text-[14px] font-medium transition-colors"
-                  style={{ color: active ? header.ink : header.muted }}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
-          </nav>
+        {/* Rich Floating Glass Dock Navbar */}
+        <FloatingDock activeId={activeId} onDark={dockDark} onNavigate={handleNavigate} />
 
-          <a
-            href={`mailto:${PROFILE.email}`}
-            className="text-[13.5px] font-semibold transition-colors"
-            style={{ color: header.accent }}
+        <main>
+          {/* ================================================================
+              BAND 1 — OFF-WHITE (#FAFAFA) · Spacious Personal Hero
+              ================================================================ */}
+          <section
+            data-band="white"
+            className="flex min-h-[100svh] w-full items-center pt-32 pb-24 md:pt-36 md:pb-28"
+            style={{ backgroundColor: 'var(--white)' }}
           >
-            Say hello →
-          </a>
-        </div>
-      </header>
-
-      <main>
-        {/* ================================================================
-            BAND 1 — OFF-WHITE (#FAFAFA) · Personal Developer Hero
-            ================================================================ */}
-        <section data-band="white" className="w-full py-20 md:py-28" style={{ backgroundColor: 'var(--white)' }}>
-          <div className="wrap grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-6">
-              <p className="text-[14.5px] font-semibold" style={{ color: 'var(--accent)' }}>
-                Hey, I&rsquo;m {PROFILE.firstName}.
-              </p>
-
-              <h1 className="mt-4 text-[clamp(2.8rem,5.6vw,4.5rem)] leading-[1.06] font-extrabold tracking-[-0.038em]">
-                I build with{' '}
-                <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent)' }}>
-                  Python,
-                </span>{' '}
-                data, and backend code.
-              </h1>
-
-              <p className="mt-6 max-w-[46ch] text-[16.5px] leading-[1.68]" style={{ color: 'var(--muted)' }}>
-                I&rsquo;m a 3rd-year student at{' '}
-                <strong className="font-semibold" style={{ color: 'var(--ink)' }}>
-                  {PROFILE.university}
-                </strong>{' '}
-                (graduating {PROFILE.graduation}) in {PROFILE.location}. I enjoy turning messy data
-                into clean pipelines, clear visuals, and dependable APIs.
-              </p>
-
-              <div className="mt-9 flex flex-wrap items-center gap-3.5">
-                <a
-                  href="#project"
-                  className="inline-flex items-center gap-2 rounded-[10px] px-5 py-3 text-[14.5px] font-semibold transition-colors hover:!bg-[#881F35]"
-                  style={{ backgroundColor: 'var(--black)', color: 'var(--pure)' }}
+            <div className="wrap grid grid-cols-1 items-center gap-14 lg:grid-cols-12 lg:gap-16">
+              <div className="lg:col-span-6">
+                <motion.p
+                  initial={{ opacity: 0, y: 12, filter: 'blur(8px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                  className="text-[15px] font-semibold"
+                  style={{ color: 'var(--accent)' }}
                 >
-                  See RetailPulse ↓
+                  Hey, I&rsquo;m {PROFILE.fullName}.
+                </motion.p>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 20, filter: 'blur(14px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{ duration: 0.9, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <motion.h1
+                    style={{ filter: kineticBlur }}
+                    className="mt-5 text-[clamp(2.85rem,5.4vw,4.4rem)] leading-[1.06] font-extrabold tracking-[-0.038em]"
+                  >
+                    I build with{' '}
+                    <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent)' }}>
+                      Python,
+                    </span>{' '}
+                    data &amp; backend code.
+                  </motion.h1>
+                </motion.div>
+
+                <motion.p
+                  initial={{ opacity: 0, y: 16, filter: 'blur(10px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{ duration: 0.85, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  className="mt-7 max-w-[44ch] text-[16.5px] leading-[1.72]"
+                  style={{ color: 'var(--muted)' }}
+                >
+                  3rd-year student at{' '}
+                  <strong className="font-semibold" style={{ color: 'var(--ink)' }}>
+                    {PROFILE.university}
+                  </strong>{' '}
+                  (Class of {PROFILE.graduation}) in {PROFILE.location}. I love turning messy data
+                  into clean pipelines, clear visuals, and dependable APIs.
+                </motion.p>
+
+                <motion.div
+                  initial={{ opacity: 0, y: 16, filter: 'blur(10px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  transition={{ duration: 0.85, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="mt-10 flex flex-wrap items-center gap-4"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleNavigate('project')}
+                    data-cursor="Explore"
+                    className="inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-semibold transition-colors hover:!bg-[#881F35]"
+                    style={{ backgroundColor: 'var(--black)', color: 'var(--pure)' }}
+                  >
+                    See my project ↓
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    data-cursor={copied ? 'Copied!' : 'Copy'}
+                    className="inline-flex items-center gap-2 rounded-full border px-5 py-3.5 text-[14px] font-semibold transition-colors hover:border-[#881F35] hover:text-[#881F35]"
+                    style={{
+                      backgroundColor: 'var(--pure)',
+                      borderColor: copied ? 'var(--accent)' : 'var(--rule-light)',
+                      color: copied ? 'var(--accent)' : 'var(--ink)',
+                    }}
+                  >
+                    {copied ? 'Email copied' : 'Copy email'}
+                    {copied ? <Check size={14} /> : <Copy size={13} />}
+                  </button>
+                </motion.div>
+              </div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 24, filter: 'blur(14px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                transition={{ duration: 0.95, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="lg:col-span-6"
+              >
+                <HeroEditor />
+              </motion.div>
+            </div>
+          </section>
+
+          {/* ================================================================
+              BAND 2 — SOFT GREY (#F0F0EE) · Scroll-Scrubbed About & Story
+              ================================================================ */}
+          <section
+            id="about"
+            data-band="grey"
+            className="w-full py-28 md:py-36"
+            style={{ backgroundColor: 'var(--grey)' }}
+          >
+            <div className="wrap">
+              <BlurReveal>
+                <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
+                  01 — About
+                </p>
+              </BlurReveal>
+
+              <div className="mt-8">
+                <ScrubAbout />
+              </div>
+
+              <div
+                className="mt-20 grid grid-cols-1 gap-12 border-t pt-14 md:grid-cols-3 md:gap-12"
+                style={{ borderColor: 'var(--rule-light)' }}
+              >
+                {TIMELINE.map((item, i) => (
+                  <BlurReveal key={item.title} delay={i * 0.08}>
+                    <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
+                      {item.when}
+                    </p>
+                    <h3 className="mt-2.5 text-[20px] font-bold tracking-[-0.02em]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2.5 text-[15px] leading-[1.68]" style={{ color: 'var(--muted)' }}>
+                      {item.detail}
+                    </p>
+                  </BlurReveal>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* ================================================================
+              BAND 3 — OBSIDIAN BLACK (#0F0F11) · Compact Clickable Project
+              (Details open in a BRAND-NEW TAB at ./retailpulse.html)
+              ================================================================ */}
+          <section
+            id="project"
+            data-band="black"
+            className="w-full py-28 md:py-36"
+            style={{ backgroundColor: 'var(--black)', color: 'var(--ink-dark)' }}
+          >
+            <div className="wrap">
+              <BlurReveal className="flex flex-wrap items-baseline justify-between gap-4">
+                <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent-dark)' }}>
+                  02 — Project
+                </p>
+                <span className="font-mono text-[11.5px]" style={{ color: 'var(--muted-dark)' }}>
+                  Opens full case study in a new tab
+                </span>
+              </BlurReveal>
+
+              {/* Compact Clickable Project Card ONLY — zero details dumped on main page */}
+              <BlurReveal delay={0.08} className="mt-10">
+                <a
+                  href="./retailpulse.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="Open ↗"
+                  className="group flex flex-col justify-between gap-8 rounded-[20px] border p-8 transition-all duration-300 hover:-translate-y-1 hover:border-[#E0A3AE]/60 md:flex-row md:items-center md:p-12"
+                  style={{
+                    backgroundColor: 'var(--panel)',
+                    borderColor: 'var(--rule-dark)',
+                  }}
+                >
+                  <div className="max-w-[58ch]">
+                    <p className="font-mono text-[11.5px]" style={{ color: 'var(--accent-dark)' }}>
+                      In progress · 2026
+                    </p>
+                    <h2 className="mt-3 text-[clamp(2rem,4.4vw,3.3rem)] leading-[1.06] font-extrabold tracking-[-0.035em] transition-colors group-hover:text-[#E0A3AE]">
+                      {RETAIL_PULSE.title}
+                    </h2>
+                    <p
+                      className="font-editorial-italic mt-2 text-[clamp(1.2rem,2vw,1.5rem)]"
+                      style={{ color: '#D4D4DC' }}
+                    >
+                      {RETAIL_PULSE.subtitle}
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-3">
+                    <span
+                      className="inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-semibold transition-colors group-hover:!bg-[#E0A3AE] group-hover:!text-[#0F0F11]"
+                      style={{
+                        backgroundColor: 'var(--ink-dark)',
+                        color: 'var(--black)',
+                      }}
+                    >
+                      Open project
+                      <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
+                  </div>
                 </a>
+              </BlurReveal>
+            </div>
+          </section>
+
+          {/* ================================================================
+              BAND 4 — PURE WHITE (#FFFFFF) · Breathable Skills Section
+              ================================================================ */}
+          <section
+            id="skills"
+            data-band="pure"
+            className="w-full py-28 md:py-36"
+            style={{ backgroundColor: 'var(--pure)' }}
+          >
+            <div className="wrap">
+              <BlurReveal>
+                <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
+                  03 — Skills &amp; Tools
+                </p>
+                <motion.h2
+                  style={{ filter: kineticBlur }}
+                  className="mt-4 max-w-[18ch] text-[clamp(2.1rem,4.2vw,3.25rem)] leading-[1.1] font-extrabold tracking-[-0.032em]"
+                >
+                  What I actually{' '}
+                  <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent)' }}>
+                    work with.
+                  </span>
+                </motion.h2>
+              </BlurReveal>
+
+              <div
+                className="mt-16 grid grid-cols-1 gap-14 border-t pt-14 md:grid-cols-3 md:gap-12"
+                style={{ borderColor: 'var(--rule-light)' }}
+              >
+                {SKILLS.map((group, i) => (
+                  <BlurReveal key={group.id} delay={i * 0.08}>
+                    <h3 className="text-[22px] font-bold tracking-[-0.02em]">
+                      {group.title}
+                    </h3>
+                    <p className="mt-4 text-[15px] leading-[1.72]" style={{ color: 'var(--muted)' }}>
+                      {group.summary}
+                    </p>
+                    <p
+                      className="mt-6 font-mono text-[13px] font-medium leading-[1.85]"
+                      style={{ color: 'var(--ink)' }}
+                    >
+                      {group.tools.join(' · ')}
+                    </p>
+                  </BlurReveal>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* ================================================================
+              BAND 5 — DEEP CHARCOAL GREY (#1E1E21) · Currently Learning
+              ================================================================ */}
+          <section
+            data-band="graphite"
+            className="w-full py-28 md:py-36"
+            style={{ backgroundColor: 'var(--graphite)', color: 'var(--ink-dark)' }}
+          >
+            <div className="wrap">
+              <BlurReveal className="max-w-[56ch]">
+                <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent-dark)' }}>
+                  Currently learning
+                </p>
+                <motion.h2
+                  style={{ filter: kineticBlur }}
+                  className="mt-4 text-[clamp(2.1rem,4.2vw,3.25rem)] leading-[1.1] font-extrabold tracking-[-0.032em]"
+                >
+                  What&rsquo;s on my desk{' '}
+                  <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent-dark)' }}>
+                    right now.
+                  </span>
+                </motion.h2>
+              </BlurReveal>
+
+              <div
+                className="mt-16 grid grid-cols-1 gap-12 border-t pt-14 md:grid-cols-3"
+                style={{ borderColor: 'var(--rule-dark)' }}
+              >
+                {EXPLORING.map((item, i) => (
+                  <BlurReveal key={item.title} delay={i * 0.08}>
+                    <h3 className="text-[20px] font-semibold tracking-[-0.015em]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-3.5 text-[15px] leading-[1.72]" style={{ color: 'var(--muted-dark)' }}>
+                      {item.note}
+                    </p>
+                  </BlurReveal>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* ================================================================
+              BAND 6 — SOFT GREY (#F0F0EE) · Warm Closing Contact
+              ================================================================ */}
+          <section
+            id="contact"
+            data-band="grey"
+            className="w-full py-28 md:py-36"
+            style={{ backgroundColor: 'var(--grey)' }}
+          >
+            <div className="wrap">
+              <BlurReveal>
+                <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
+                  04 — Contact
+                </p>
+                <motion.h2
+                  style={{ filter: kineticBlur }}
+                  className="mt-4 max-w-[16ch] text-[clamp(2.4rem,5vw,4.1rem)] leading-[1.06] font-extrabold tracking-[-0.035em]"
+                >
+                  Let&rsquo;s build something{' '}
+                  <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent)' }}>
+                    useful together.
+                  </span>
+                </motion.h2>
+                <p className="mt-6 max-w-[48ch] text-[16.5px] leading-[1.7]" style={{ color: 'var(--muted)' }}>
+                  Always happy to chat about internships, Python &amp; backend collaborations, data
+                  projects, or anything you&rsquo;re building.
+                </p>
+
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="inline-flex items-center gap-2 rounded-[10px] border px-5 py-3 text-[14.5px] font-semibold transition-colors hover:border-[#881F35] hover:text-[#881F35]"
-                  style={{
-                    backgroundColor: 'var(--pure)',
-                    borderColor: copied ? 'var(--accent)' : 'var(--rule-light)',
-                    color: copied ? 'var(--accent)' : 'var(--ink)',
-                  }}
+                  data-cursor={copied ? 'Copied!' : 'Copy'}
+                  className="mt-12 block text-left text-[clamp(1.5rem,3.6vw,2.75rem)] font-bold tracking-[-0.03em] break-all transition-colors hover:text-[#881F35]"
                 >
-                  {copied ? 'Email copied ✓' : 'Copy email'}
+                  {PROFILE.email}
                 </button>
-              </div>
-
-              <div className="mt-8 flex items-center gap-6 text-[14px] font-medium">
-                <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="soft-link">
-                  GitHub ↗
-                </a>
-                <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="soft-link">
-                  LinkedIn ↗
-                </a>
-                <span style={{ color: 'var(--muted)' }}>Class of {PROFILE.graduation}</span>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <HeroEditor />
-            </div>
-          </div>
-        </section>
-
-        {/* ================================================================
-            BAND 2 — ARCHITECTURAL SOFT GREY (#F0F0EE) · About & Story
-            ================================================================ */}
-        <section
-          id="about"
-          data-band="grey"
-          className="w-full py-24 md:py-28"
-          style={{ backgroundColor: 'var(--grey)' }}
-        >
-          <div className="wrap reveal-item grid grid-cols-1 gap-14 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
-                About me
-              </p>
-              <h2 className="mt-3 text-[clamp(2rem,3.8vw,2.9rem)] leading-[1.14] font-bold tracking-[-0.03em]">
-                Curious about how things work{' '}
-                <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent)' }}>
-                  behind the screen.
-                </span>
-              </h2>
-              <p className="mt-6 text-[15.5px] leading-[1.72]" style={{ color: 'var(--muted)' }}>
-                I like working with data and server-side logic—cleaning tables in Pandas and NumPy,
-                plotting insights with Matplotlib, and exposing clean data through FastAPI and
-                PostgreSQL. I also know HTML, CSS, and basic JavaScript so I can bring my projects
-                onto the web cleanly.
-              </p>
-              <p className="mt-4 text-[15.5px] leading-[1.72]" style={{ color: 'var(--muted)' }}>
-                Right now I&rsquo;m spending most of my time building{' '}
-                <strong className="font-semibold" style={{ color: 'var(--ink)' }}>
-                  RetailPulse
-                </strong>{' '}
-                and learning{' '}
-                <strong className="font-semibold" style={{ color: 'var(--ink)' }}>
-                  Django
-                </strong>{' '}
-                step by step to get stronger at backend engineering.
-              </p>
-            </div>
-
-            <div className="flex flex-col justify-center lg:col-span-6 lg:pl-8">
-              {TIMELINE.map((item, idx) => (
-                <div
-                  key={item.title}
-                  className={`py-6 ${idx > 0 ? 'border-t' : 'pt-0'}`}
-                  style={{ borderColor: 'var(--rule-light)' }}
+                <p
+                  className="mt-2 font-mono text-[12px]"
+                  style={{ color: copied ? 'var(--accent)' : 'var(--muted)' }}
+                  aria-live="polite"
                 >
-                  <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
-                    {item.when}
-                  </p>
-                  <h3 className="mt-1.5 text-[20px] font-bold tracking-[-0.02em]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1.5 text-[14.5px] leading-[1.6]" style={{ color: 'var(--muted)' }}>
-                    {item.detail}
-                  </p>
+                  {copied ? 'Copied to clipboard ✓' : 'Click email to copy'}
+                </p>
+
+                <div className="mt-10 flex flex-wrap items-center gap-4">
+                  <a
+                    href={`mailto:${PROFILE.email}`}
+                    data-cursor="Mail"
+                    className="inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-semibold transition-colors hover:!bg-[#881F35]"
+                    style={{ backgroundColor: 'var(--black)', color: 'var(--pure)' }}
+                  >
+                    Send an email →
+                  </a>
+                  <a
+                    href={PROFILE.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor="GitHub"
+                    className="inline-flex items-center gap-2 rounded-full border px-5 py-3.5 text-[14px] font-semibold transition-colors hover:border-[#881F35] hover:text-[#881F35]"
+                    style={{ backgroundColor: 'var(--pure)', borderColor: 'var(--rule-light)' }}
+                  >
+                    GitHub ↗
+                  </a>
+                  <a
+                    href={PROFILE.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor="LinkedIn"
+                    className="inline-flex items-center gap-2 rounded-full border px-5 py-3.5 text-[14px] font-semibold transition-colors hover:border-[#881F35] hover:text-[#881F35]"
+                    style={{ backgroundColor: 'var(--pure)', borderColor: 'var(--rule-light)' }}
+                  >
+                    LinkedIn ↗
+                  </a>
                 </div>
-              ))}
+              </BlurReveal>
             </div>
-          </div>
-        </section>
+          </section>
+        </main>
 
-        {/* ================================================================
-            BAND 3 — DEEP OBSIDIAN BLACK (#0F0F11) · RetailPulse Showcase
-            ================================================================ */}
-        <RetailPulsePlate />
-
-        {/* ================================================================
-            BAND 4 — PURE CRISP WHITE (#FFFFFF) · What I Work With
-            ================================================================ */}
-        <section
-          id="skills"
-          data-band="pure"
-          className="w-full py-24 md:py-28"
-          style={{ backgroundColor: 'var(--pure)' }}
-        >
-          <div className="wrap reveal-item">
-            <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
-              Skills &amp; tools
-            </p>
-            <h2 className="mt-3 max-w-[18ch] text-[clamp(2rem,3.8vw,2.9rem)] leading-[1.12] font-bold tracking-[-0.03em]">
-              What I actually{' '}
-              <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent)' }}>
-                work with.
-              </span>
-            </h2>
-
-            <div
-              className="mt-14 grid grid-cols-1 gap-12 border-t pt-12 md:grid-cols-3 md:gap-10"
-              style={{ borderColor: 'var(--rule-light)' }}
-            >
-              {SKILLS.map((group) => (
-                <div key={group.id} className="flex flex-col">
-                  <h3 className="text-[20px] font-bold tracking-[-0.02em]">
-                    {group.title}
-                  </h3>
-                  <p className="mt-3 text-[14.5px] leading-[1.65]" style={{ color: 'var(--muted)' }}>
-                    {group.summary}
-                  </p>
-                  <p className="mt-5 font-mono text-[13px] font-medium leading-[1.8]" style={{ color: 'var(--ink)' }}>
-                    {group.tools.join(' · ')}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================================================================
-            BAND 5 — DEEP CHARCOAL GREY (#1E1E21) · Currently Exploring
-            ================================================================ */}
-        <section
-          data-band="graphite"
-          className="w-full py-24 md:py-28"
-          style={{ backgroundColor: 'var(--graphite)', color: 'var(--ink-dark)' }}
-        >
-          <div className="wrap reveal-item">
-            <div className="max-w-[52ch]">
-              <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent-dark)' }}>
-                Currently learning
-              </p>
-              <h2 className="mt-3 text-[clamp(2rem,3.8vw,2.9rem)] leading-[1.12] font-bold tracking-[-0.03em]">
-                What&rsquo;s on my desk{' '}
-                <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent-dark)' }}>
-                  right now.
-                </span>
-              </h2>
-            </div>
-
-            <div
-              className="mt-14 grid grid-cols-1 gap-10 border-t pt-12 md:grid-cols-3"
-              style={{ borderColor: 'var(--rule-dark)' }}
-            >
-              {EXPLORING.map((item) => (
-                <div key={item.title}>
-                  <h3 className="text-[19px] font-semibold tracking-[-0.015em]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-3 text-[14.5px] leading-[1.68]" style={{ color: 'var(--muted-dark)' }}>
-                    {item.note}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================================================================
-            BAND 6 — SOFT WARM GREY (#F0F0EE) · Warm Human Contact
-            ================================================================ */}
-        <section
-          id="contact"
-          data-band="grey"
-          className="w-full py-24 md:py-32"
-          style={{ backgroundColor: 'var(--grey)' }}
-        >
-          <div className="wrap reveal-item">
-            <p className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
-              Get in touch
-            </p>
-            <h2 className="mt-3 max-w-[16ch] text-[clamp(2.3rem,5vw,3.9rem)] leading-[1.08] font-extrabold tracking-[-0.035em]">
-              Let&rsquo;s build something{' '}
-              <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent)' }}>
-                useful together.
-              </span>
-            </h2>
-            <p className="mt-5 max-w-[50ch] text-[16px] leading-[1.68]" style={{ color: 'var(--muted)' }}>
-              Always happy to talk about internships, Python &amp; backend collaborations, data
-              projects, or anything you&rsquo;re building.
-            </p>
-
+        {/* Solid Obsidian Footer */}
+        <footer data-band="black" style={{ backgroundColor: 'var(--black)', color: 'var(--ink-dark)' }}>
+          <div className="wrap flex flex-wrap items-center justify-between gap-4 py-8 text-[13px]">
+            <span style={{ color: 'var(--muted-dark)' }}>
+              © 2026 {PROFILE.fullName} · {PROFILE.university}
+            </span>
+            <span style={{ color: 'var(--muted-dark)' }}>
+              {PROFILE.location} · Class of {PROFILE.graduation}
+            </span>
             <button
               type="button"
-              onClick={handleCopy}
-              className="mt-9 block text-left text-[clamp(1.45rem,3.6vw,2.6rem)] font-bold tracking-[-0.03em] break-all transition-colors hover:text-[#881F35]"
+              onClick={() => handleNavigate('top')}
+              data-cursor="Top"
+              className="soft-link soft-link--dark font-medium"
+              style={{ color: 'var(--ink-dark)' }}
             >
-              {PROFILE.email}
+              Back to top ↑
             </button>
-            <p className="mt-2 font-mono text-[12px]" style={{ color: copied ? 'var(--accent)' : 'var(--muted)' }} aria-live="polite">
-              {copied ? 'Copied to clipboard ✓' : 'Click email to copy'}
-            </p>
-
-            <div className="mt-9 flex flex-wrap items-center gap-4">
-              <a
-                href={`mailto:${PROFILE.email}`}
-                className="inline-flex items-center gap-2 rounded-[10px] px-6 py-3.5 text-[14.5px] font-semibold transition-colors hover:!bg-[#881F35]"
-                style={{ backgroundColor: 'var(--black)', color: 'var(--pure)' }}
-              >
-                Send an email →
-              </a>
-              <a
-                href={PROFILE.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-[10px] border px-5 py-3.5 text-[14.5px] font-semibold transition-colors hover:border-[#881F35] hover:text-[#881F35]"
-                style={{ backgroundColor: 'var(--pure)', borderColor: 'var(--rule-light)' }}
-              >
-                GitHub ↗
-              </a>
-              <a
-                href={PROFILE.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-[10px] border px-5 py-3.5 text-[14.5px] font-semibold transition-colors hover:border-[#881F35] hover:text-[#881F35]"
-                style={{ backgroundColor: 'var(--pure)', borderColor: 'var(--rule-light)' }}
-              >
-                LinkedIn ↗
-              </a>
-            </div>
           </div>
-        </section>
-      </main>
-
-      {/* Clean Solid Obsidian Footer */}
-      <footer style={{ backgroundColor: 'var(--black)', color: 'var(--ink-dark)' }}>
-        <div className="wrap flex flex-wrap items-center justify-between gap-4 py-7 text-[13px]">
-          <span style={{ color: 'var(--muted-dark)' }}>
-            © 2026 {PROFILE.fullName} · {PROFILE.university}
-          </span>
-          <span style={{ color: 'var(--muted-dark)' }}>
-            {PROFILE.location} · Class of {PROFILE.graduation}
-          </span>
-          <a href="#top" className="soft-link soft-link--dark font-medium" style={{ color: 'var(--ink-dark)' }}>
-            Back to top ↑
-          </a>
-        </div>
-      </footer>
-    </div>
+        </footer>
+      </div>
+    </MotionConfig>
   );
 }
 
