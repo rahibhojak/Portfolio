@@ -66,7 +66,7 @@ export function InteractiveDotGrid() {
           const normDist = Math.sqrt(dx * dx + dy * dy);
           if (normDist >= 1.02) continue;
           const fade = Math.max(0, 1 - Math.pow(normDist / 1.02, 2.2));
-          const baseAlpha = 0.2 * fade;
+          const baseAlpha = 0.24 * fade;
           if (baseAlpha < 0.012) continue;
           dots.push({ ox, oy, x: ox, y: oy, vx: 0, vy: 0, baseAlpha });
         }
@@ -120,7 +120,7 @@ export function InteractiveDotGrid() {
           }
         }
 
-        const radius = 1.05 + influence * 0.45;
+        const radius = 1.65 + influence * 0.65;
         if (influence > 0.08) {
           // Delicate whisper of wine tint strictly near cursor repulsion
           const alpha = Math.min(d.baseAlpha + influence * 0.28, 0.55);
