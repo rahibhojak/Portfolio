@@ -7,6 +7,7 @@ import {
   useScroll,
   useSpring,
   useTransform,
+  useVelocity,
 } from 'framer-motion';
 import { ArrowUpRight, Check, Copy, Menu, X } from 'lucide-react';
 import { NAV_LINKS, PROFILE } from '../data/portfolio';
@@ -39,6 +40,30 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
   const pillRight = useMotionValue(0);
   const pillScaleY = useMotionValue(1);
   const pillWidth = useTransform([pillLeft, pillRight], ([l, r]: number[]) => Math.max(0, r - l));
+
+  // Staggered spring-lagged ghost layers for a silky motion-blur comet trail behind the pill
+  const t1Left = useSpring(pillLeft, { stiffness: 300, damping: 28, mass: 0.45 });
+  const t1Right = useSpring(pillRight, { stiffness: 300, damping: 28, mass: 0.45 });
+  const t1Width = useTransform([t1Left, t1Right], ([l, r]: number[]) => Math.max(0, r - l));
+
+  const t2Left = useSpring(pillLeft, { stiffness: 195, damping: 25, mass: 0.65 });
+  const t2Right = useSpring(pillRight, { stiffness: 195, damping: 25, mass: 0.65 });
+  const t2Width = useTransform([t2Left, t2Right], ([l, r]: number[]) => Math.max(0, r - l));
+
+  const t3Left = useSpring(pillLeft, { stiffness: 125, damping: 22, mass: 0.85 });
+  const t3Right = useSpring(pillRight, { stiffness: 125, damping: 22, mass: 0.85 });
+  const t3Width = useTransform([t3Left, t3Right], ([l, r]: number[]) => Math.max(0, r - l));
+
+  // Trail fades in dynamically ONLY while moving, melting away cleanly at rest
+  const leftVel = useVelocity(pillLeft);
+  const rightVel = useVelocity(pillRight);
+  const pillSpeed = useTransform([leftVel, rightVel], ([lv, rv]: number[]) =>
+    Math.max(Math.abs(lv), Math.abs(rv)),
+  );
+  const smoothSpeed = useSpring(pillSpeed, { stiffness: 260, damping: 32 });
+  const trail1Opacity = useTransform(smoothSpeed, [0, 60, 420], [0, 0.25, 0.62]);
+  const trail2Opacity = useTransform(smoothSpeed, [0, 80, 480], [0, 0.2, 0.46]);
+  const trail3Opacity = useTransform(smoothSpeed, [0, 100, 560], [0, 0.14, 0.34]);
 
   useEffect(() => {
     setTargetId(activeId);
@@ -90,6 +115,12 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
     if (!prevIdRef.current || !pillVisible) {
       pillLeft.set(bounds.left);
       pillRight.set(bounds.right);
+      t1Left.jump(bounds.left);
+      t1Right.jump(bounds.right);
+      t2Left.jump(bounds.left);
+      t2Right.jump(bounds.right);
+      t3Left.jump(bounds.left);
+      t3Right.jump(bounds.right);
       pillScaleY.set(1);
       setPillVisible(true);
       prevIdRef.current = targetId;
@@ -132,7 +163,7 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
         ease: [0.16, 1, 0.3, 1],
       });
     }
-  }, [targetId, getTabBounds, pillLeft, pillRight, pillScaleY, pillVisible]);
+  }, [targetId, getTabBounds, pillLeft, pillRight, pillScaleY, pillVisible, t1Left, t1Right, t2Left, t2Right, t3Left, t3Right]);
 
   // Keep pill mathematically centered on resize or webfont swap
   useEffect(() => {
@@ -142,6 +173,12 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
       if (b) {
         pillLeft.set(b.left);
         pillRight.set(b.right);
+        t1Left.jump(b.left);
+        t1Right.jump(b.right);
+        t2Left.jump(b.left);
+        t2Right.jump(b.right);
+        t3Left.jump(b.left);
+        t3Right.jump(b.right);
       }
     };
     window.addEventListener('resize', sync);
@@ -208,6 +245,7 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
   const ovalShadow = onDark
     ? '0 6px 18px -6px rgba(224, 163, 174, 0.45), 0 1px 1px rgba(255, 255, 255, 0.45) inset, 0 -1px 2px rgba(0, 0, 0, 0.22) inset'
     : '0 8px 20px -6px rgba(136, 31, 53, 0.5), 0 1px 1px rgba(255, 255, 255, 0.28) inset, 0 -2px 4px rgba(0, 0, 0, 0.22) inset';
+  const trailColor = onDark ? '#E0A3AE' : '#881F35';
 
   const currentSectionLabel =
     NAV_LINKS.find((item) => item.id === targetId)?.label || PROFILE.fullName;
@@ -314,6 +352,45 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
               onMouseLeave={() => setHoveredNav(null)}
               className="relative mx-0.5 hidden items-center gap-0.5 md:flex"
             >
+              {/* Velocity-driven blurry motion trail behind the moving pill */}
+              {pillVisible && (
+                <>
+                  <motion.span
+                    aria-hidden="true"
+                    style={{
+                      x: t3Left,
+                      width: t3Width,
+                      opacity: trail3Opacity,
+                      backgroundColor: trailColor,
+                      filter: 'blur(16px)',
+                    }}
+                    className="pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-full"
+                  />
+                  <motion.span
+                    aria-hidden="true"
+                    style={{
+                      x: t2Left,
+                      width: t2Width,
+                      opacity: trail2Opacity,
+                      backgroundColor: trailColor,
+                      filter: 'blur(10px)',
+                    }}
+                    className="pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-full"
+                  />
+                  <motion.span
+                    aria-hidden="true"
+                    style={{
+                      x: t1Left,
+                      width: t1Width,
+                      opacity: trail1Opacity,
+                      backgroundColor: trailColor,
+                      filter: 'blur(5px)',
+                    }}
+                    className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full"
+                  />
+                </>
+              )}
+
               {/* Solid rich spherical oval indicator */}
               <motion.span
                 aria-hidden="true"
