@@ -674,24 +674,135 @@ export function App() {
           </section>
         </main>
 
-        {/* Solid Obsidian Footer */}
-        <footer data-band="black" style={{ backgroundColor: 'var(--black)', color: 'var(--ink-dark)' }}>
-          <div className="wrap flex flex-col items-start justify-between gap-3 py-8 text-[13px] sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-            <span style={{ color: 'var(--muted-dark)' }}>
-              © 2026 {PROFILE.fullName} · {PROFILE.university}
-            </span>
-            <span style={{ color: 'var(--muted-dark)' }}>
-              {PROFILE.location} · Class of {PROFILE.graduation}
-            </span>
-            <button
-              type="button"
-              onClick={() => handleNavigate('top')}
-              data-cursor="Top"
-              className="soft-link soft-link--dark font-medium"
-              style={{ color: 'var(--ink-dark)' }}
+        {/* Enhanced Editorial Obsidian Footer */}
+        <footer
+          data-band="black"
+          className="relative overflow-hidden border-t"
+          style={{
+            backgroundColor: 'var(--black)',
+            borderColor: 'var(--rule-dark)',
+            color: 'var(--ink-dark)',
+          }}
+        >
+          {/* Subtle matching blueprint grid texture */}
+          <div className="tex-grid-dark pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
+
+          <div className="wrap relative z-10 pt-16 pb-10 md:pt-20">
+            {/* Top 3-Column Directory */}
+            <div className="grid grid-cols-1 gap-10 pb-14 md:grid-cols-12 md:gap-8 md:pb-16">
+              <div className="md:col-span-5">
+                <p className="text-[20px] font-extrabold tracking-[-0.03em]">
+                  {PROFILE.firstName}{' '}
+                  <span className="font-editorial-italic font-normal" style={{ color: 'var(--accent-dark)' }}>
+                    {PROFILE.lastName}
+                  </span>
+                </p>
+                <p className="mt-3 max-w-[340px] text-[14.5px] leading-[1.68]" style={{ color: 'var(--muted-dark)' }}>
+                  3rd-year student at {PROFILE.university}, graduating in {PROFILE.graduation}.
+                  Focused on Python, data pipelines, and dependable backend engineering.
+                </p>
+              </div>
+
+              <div className="md:col-span-3 md:col-start-7">
+                <p className="font-mono text-[11px] tracking-[0.1em] uppercase" style={{ color: 'var(--accent-dark)' }}>
+                  Navigate
+                </p>
+                <ul className="mt-4 space-y-2.5 text-[14px]">
+                  {NAV_LINKS.map((item, idx) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => handleNavigate(item.id)}
+                        className="soft-link soft-link--dark inline-flex items-baseline gap-2.5"
+                        style={{ color: 'var(--ink-dark)' }}
+                      >
+                        <span className="font-mono text-[10.5px]" style={{ color: 'var(--muted-dark)' }}>
+                          0{idx + 1}
+                        </span>
+                        {item.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="md:col-span-3">
+                <p className="font-mono text-[11px] tracking-[0.1em] uppercase" style={{ color: 'var(--accent-dark)' }}>
+                  Connect
+                </p>
+                <ul className="mt-4 space-y-2.5 text-[14px]">
+                  <li>
+                    <a
+                      href={`mailto:${PROFILE.email}`}
+                      data-cursor="Mail"
+                      className="soft-link soft-link--dark break-all"
+                      style={{ color: 'var(--ink-dark)' }}
+                    >
+                      {PROFILE.email}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={PROFILE.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-cursor="GitHub"
+                      className="soft-link soft-link--dark"
+                      style={{ color: 'var(--ink-dark)' }}
+                    >
+                      GitHub ↗
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={PROFILE.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-cursor="LinkedIn"
+                      className="soft-link soft-link--dark"
+                      style={{ color: 'var(--ink-dark)' }}
+                    >
+                      LinkedIn ↗
+                    </a>
+                  </li>
+                  <li className="pt-1 text-[13px]" style={{ color: 'var(--muted-dark)' }}>
+                    {PROFILE.location}, India
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            {/* Subtle Monumental Signature Wordmark */}
+            <div className="select-none overflow-hidden py-4" aria-hidden="true">
+              <p
+                className="text-center text-[clamp(2.8rem,11.5vw,9.4rem)] leading-[0.88] font-extrabold tracking-[-0.045em] whitespace-nowrap"
+                style={{
+                  color: 'transparent',
+                  WebkitTextStroke: '1px rgba(244, 244, 242, 0.14)',
+                }}
+              >
+                Rahi{' '}
+                <span className="font-editorial-italic font-normal">Bhojak</span>
+              </p>
+            </div>
+
+            {/* Bottom Hairline Colophon */}
+            <div
+              className="mt-6 flex flex-col items-start justify-between gap-3 border-t pt-6 text-[12.5px] sm:flex-row sm:items-center"
+              style={{ borderColor: 'var(--rule-dark)', color: 'var(--muted-dark)' }}
             >
-              Back to top ↑
-            </button>
+              <span>© 2026 {PROFILE.fullName}</span>
+              <span>{PROFILE.university} · Class of {PROFILE.graduation}</span>
+              <button
+                type="button"
+                onClick={() => handleNavigate('top')}
+                data-cursor="Top"
+                className="soft-link soft-link--dark font-medium"
+                style={{ color: 'var(--ink-dark)' }}
+              >
+                Back to top ↑
+              </button>
+            </div>
           </div>
         </footer>
       </div>
