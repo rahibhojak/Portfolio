@@ -4,7 +4,6 @@ import {
   animate,
   motion,
   useMotionValue,
-  useMotionValueEvent,
   useScroll,
   useSpring,
   useTransform,
@@ -27,24 +26,20 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [copiedMail, setCopiedMail] = useState(false);
   const [spotlight, setSpotlight] = useState({ x: 50, y: 50, active: false });
-  const [scrollPct, setScrollPct] = useState(0);
   const [pillVisible, setPillVisible] = useState(false);
-  const [colorPulse, setColorPulse] = useState(false);
 
   const dockRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const prevIdRef = useRef<string>('');
-  const pulseTimer = useRef<number | null>(null);
   const copyTimer = useRef<number | null>(null);
 
-  // Dual-edge motion values for true 120fps GPU liquid stretch-then-follow physics
+  // Dual-edge GPU motion values driven by unscaled offsetLeft/offsetWidth (immune to parent scale)
   const pillLeft = useMotionValue(0);
   const pillRight = useMotionValue(0);
   const pillScaleY = useMotionValue(1);
   const pillWidth = useTransform([pillLeft, pillRight], ([l, r]: number[]) => Math.max(0, r - l));
 
-  // Keep immediate visual selection in sync with scrollspy
   useEffect(() => {
     setTargetId(activeId);
   }, [activeId]);
@@ -54,10 +49,6 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
     stiffness: 190,
     damping: 32,
     restDelta: 0.001,
-  });
-
-  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
-    setScrollPct(Math.round(Math.min(Math.max(latest, 0), 1) * 100));
   });
 
   useEffect(() => {
@@ -75,20 +66,17 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Measure target button bounds inside nav container
+  // Use offsetLeft/offsetWidth — immune to parent scale() transforms!
   const getTabBounds = useCallback((id: string) => {
-    const nav = navRef.current;
     const btn = btnRefs.current[id];
-    if (!nav || !btn) return null;
-    const navRect = nav.getBoundingClientRect();
-    const btnRect = btn.getBoundingClientRect();
+    if (!btn) return null;
     return {
-      left: btnRect.left - navRect.left,
-      right: btnRect.right - navRect.left,
+      left: btn.offsetLeft,
+      right: btn.offsetLeft + btn.offsetWidth,
     };
   }, []);
 
-  // Color-first → stretch leading edge → pull trailing edge
+  // Color-first → elastic stretch leading edge → snap trailing edge
   useLayoutEffect(() => {
     if (!targetId) {
       setPillVisible(false);
@@ -99,7 +87,6 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
     const bounds = getTabBounds(targetId);
     if (!bounds) return;
 
-    // First appearance: snap cleanly into place
     if (!prevIdRef.current || !pillVisible) {
       pillLeft.set(bounds.left);
       pillRight.set(bounds.right);
@@ -111,53 +98,45 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
 
     if (prevIdRef.current === targetId) return;
 
-    const currentLeft = pillLeft.get();
-    const goingRight = bounds.left >= currentLeft;
+    const goingRight = bounds.left >= pillLeft.get();
     prevIdRef.current = targetId;
 
-    // Step 1: brief rich color pulse fires BEFORE the pill stretches
-    setColorPulse(true);
-    if (pulseTimer.current) window.clearTimeout(pulseTimer.current);
-    pulseTimer.current = window.setTimeout(() => setColorPulse(false), 320);
-
-    // Subtle liquid vertical squash while stretching across tabs
-    animate(pillScaleY, [1, 0.86, 1.03, 1], {
-      duration: 0.48,
-      times: [0, 0.35, 0.78, 1],
+    // Gentle spherical squash while stretching across tabs
+    animate(pillScaleY, [1, 0.88, 1.03, 1], {
+      duration: 0.46,
+      times: [0, 0.34, 0.78, 1],
       ease: [0.22, 1, 0.36, 1],
     });
 
-    // Step 2: staggered leading vs trailing edge physics (starts after 55ms color beat)
+    // Brief beat so the rich solid color shift reads FIRST, then pill stretches & glides
     if (goingRight) {
-      // Right edge shoots forward first → stretches pill → left edge pulls behind
       animate(pillRight, bounds.right, {
         duration: 0.28,
-        delay: 0.055,
+        delay: 0.045,
         ease: [0.22, 1, 0.36, 1],
       });
       animate(pillLeft, bounds.left, {
-        duration: 0.42,
-        delay: 0.14,
+        duration: 0.4,
+        delay: 0.13,
         ease: [0.16, 1, 0.3, 1],
       });
     } else {
-      // Left edge shoots left first → stretches pill → right edge pulls behind
       animate(pillLeft, bounds.left, {
         duration: 0.28,
-        delay: 0.055,
+        delay: 0.045,
         ease: [0.22, 1, 0.36, 1],
       });
       animate(pillRight, bounds.right, {
-        duration: 0.42,
-        delay: 0.14,
+        duration: 0.4,
+        delay: 0.13,
         ease: [0.16, 1, 0.3, 1],
       });
     }
   }, [targetId, getTabBounds, pillLeft, pillRight, pillScaleY, pillVisible]);
 
-  // Keep pill aligned cleanly on viewport resize
+  // Keep pill mathematically centered on resize or webfont swap
   useEffect(() => {
-    const onResize = () => {
+    const sync = () => {
       if (!targetId) return;
       const b = getTabBounds(targetId);
       if (b) {
@@ -165,23 +144,26 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
         pillRight.set(b.right);
       }
     };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    window.addEventListener('resize', sync);
+    document.fonts?.ready?.then(sync);
+    const nav = navRef.current;
+    const ro = nav ? new ResizeObserver(sync) : null;
+    if (nav && ro) ro.observe(nav);
+    return () => {
+      window.removeEventListener('resize', sync);
+      ro?.disconnect();
+    };
   }, [targetId, getTabBounds, pillLeft, pillRight]);
 
   useEffect(() => {
     return () => {
-      if (pulseTimer.current) window.clearTimeout(pulseTimer.current);
       if (copyTimer.current) window.clearTimeout(copyTimer.current);
     };
   }, []);
 
   const handleLink = (id: string) => {
     setMenuOpen(false);
-    if (id !== 'top') {
-      // Trigger immediate color-first + stretch before scroll finishes
-      setTargetId(id);
-    }
+    if (id !== 'top') setTargetId(id);
     onNavigate(id);
   };
 
@@ -208,33 +190,24 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
     }
   };
 
-  // True translucent liquid frosted glass so content visibly blurs underneath
-  const dockBg = onDark ? 'rgba(18, 18, 22, 0.56)' : 'rgba(255, 255, 255, 0.54)';
+  const dockBg = onDark ? 'rgba(18, 18, 22, 0.56)' : 'rgba(255, 255, 255, 0.56)';
   const dockBorder = onDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(17, 17, 19, 0.13)';
   const dockInk = onDark ? 'var(--ink-dark)' : 'var(--ink)';
-  const dockMuted = onDark ? 'var(--muted-dark)' : 'var(--muted)';
+  const dockMuted = onDark ? '#B2B2BC' : '#43434A';
   const dockAccent = onDark ? 'var(--accent-dark)' : 'var(--accent)';
-
-  const activePillBg = colorPulse
-    ? onDark
-      ? 'rgba(224, 163, 174, 0.28)'
-      : 'rgba(136, 31, 53, 0.17)'
-    : onDark
-      ? 'rgba(224, 163, 174, 0.16)'
-      : 'rgba(136, 31, 53, 0.09)';
-
-  const activePillBorder = colorPulse
-    ? onDark
-      ? 'rgba(224, 163, 174, 0.58)'
-      : 'rgba(136, 31, 53, 0.44)'
-    : onDark
-      ? 'rgba(224, 163, 174, 0.34)'
-      : 'rgba(136, 31, 53, 0.24)';
-
-  const hoverPillBg = onDark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(17, 17, 19, 0.055)';
+  const activeText = onDark ? 'var(--black)' : 'var(--pure)';
+  const hoverPillBg = onDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(17, 17, 19, 0.06)';
   const spotlightColor = onDark
-    ? 'rgba(224, 163, 174, 0.19)'
-    : 'rgba(136, 31, 53, 0.1)';
+    ? 'rgba(224, 163, 174, 0.18)'
+    : 'rgba(136, 31, 53, 0.08)';
+
+  // Rich solid spherical oval capsule background with subtle 3D dome highlight
+  const ovalBg = onDark
+    ? 'linear-gradient(180deg, #EBC0C8 0%, #E0A3AE 52%, #C98290 100%)'
+    : 'linear-gradient(180deg, #A32A43 0%, #881F35 55%, #6B1728 100%)';
+  const ovalShadow = onDark
+    ? '0 6px 18px -6px rgba(224, 163, 174, 0.45), 0 1px 1px rgba(255, 255, 255, 0.45) inset, 0 -1px 2px rgba(0, 0, 0, 0.22) inset'
+    : '0 8px 20px -6px rgba(136, 31, 53, 0.5), 0 1px 1px rgba(255, 255, 255, 0.28) inset, 0 -2px 4px rgba(0, 0, 0, 0.22) inset';
 
   const currentSectionLabel =
     NAV_LINKS.find((item) => item.id === targetId)?.label || PROFILE.fullName;
@@ -252,7 +225,7 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
           onPointerMove={handlePointerMove}
           onPointerLeave={() => setSpotlight((prev) => ({ ...prev, active: false }))}
           animate={{
-            scale: scrolled ? 0.968 : 1,
+            scale: scrolled ? 0.975 : 1,
             y: scrolled ? 2 : 0,
           }}
           transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
@@ -265,7 +238,7 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
             boxShadow: onDark ? 'var(--shadow-dock-dark)' : 'var(--shadow-dock-light)',
           }}
         >
-          {/* Mouse-tracking spotlight glass sheen */}
+          {/* Mouse-tracking frosted spotlight sheen */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 transition-opacity duration-300"
@@ -275,7 +248,7 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
             }}
           />
 
-          {/* Top machined specular highlight line */}
+          {/* Top machined specular highlight */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute top-0 right-7 left-7 h-px"
@@ -286,18 +259,18 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
             }}
           />
 
-          <div className="relative z-10 flex items-center gap-1.5 px-2 py-1.5 sm:gap-2">
-            {/* Monogram Orb + Live Circular Scroll Progress Ring */}
+          <div className="relative z-10 flex items-center gap-2 p-[6px]">
+            {/* Monogram Orb + Perfectly Centered Circular Progress Ring */}
             <button
               type="button"
               onClick={() => handleLink('top')}
               data-cursor="Top"
-              aria-label={`Back to top (${scrollPct}% read)`}
-              className="group relative grid h-10 w-10 shrink-0 place-items-center rounded-full"
+              aria-label="Back to top"
+              className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
             >
               <svg
                 viewBox="0 0 40 40"
-                className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
+                className="pointer-events-none absolute inset-0 h-10 w-10 -rotate-90"
                 aria-hidden="true"
               >
                 <circle
@@ -306,7 +279,7 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
                   r={RING_RADIUS}
                   fill="none"
                   stroke={onDark ? 'rgba(255,255,255,0.14)' : 'rgba(17,17,19,0.12)'}
-                  strokeWidth="1.5"
+                  strokeWidth="1.6"
                 />
                 <motion.circle
                   cx="20"
@@ -314,51 +287,49 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
                   r={RING_RADIUS}
                   fill="none"
                   stroke={dockAccent}
-                  strokeWidth="1.9"
+                  strokeWidth="2"
                   strokeLinecap="round"
                   style={{ pathLength: smoothProgress }}
                 />
               </svg>
 
               <span
-                className="grid h-[30px] w-[30px] place-items-center rounded-full transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-12"
+                className="flex h-[30px] w-[30px] items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-12"
                 style={{
                   backgroundColor: onDark ? 'var(--ink-dark)' : 'var(--black)',
                   color: onDark ? 'var(--black)' : 'var(--pure)',
                 }}
               >
-                <span className="text-[11.5px] font-extrabold tracking-[-0.04em]">
+                <span className="text-[11.5px] leading-none font-extrabold tracking-[-0.04em]">
                   {PROFILE.initials}
                   <span style={{ color: onDark ? 'var(--accent)' : 'var(--accent-dark)' }}>.</span>
                 </span>
               </span>
             </button>
 
-            {/* Desktop Nav with Dual-Edge Liquid Stretching Active Pill */}
+            {/* Desktop Nav — Bold, Clean, Number-Free, Rich Solid Spherical Oval Pill */}
             <nav
               ref={navRef}
               aria-label="Main navigation"
               onMouseLeave={() => setHoveredNav(null)}
-              className="relative mx-1 hidden items-center gap-0.5 md:flex"
+              className="relative mx-0.5 hidden items-center gap-0.5 md:flex"
             >
-              {/* Color-first elastic stretching indicator */}
+              {/* Solid rich spherical oval indicator */}
               <motion.span
                 aria-hidden="true"
                 style={{
                   x: pillLeft,
                   width: pillWidth,
                   scaleY: pillScaleY,
-                  backgroundColor: activePillBg,
-                  borderColor: activePillBorder,
+                  background: ovalBg,
+                  boxShadow: ovalShadow,
                 }}
                 animate={{ opacity: pillVisible ? 1 : 0 }}
-                transition={{
-                  opacity: { duration: 0.2 },
-                }}
-                className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full border transition-[background-color,border-color] duration-150"
+                transition={{ opacity: { duration: 0.18 } }}
+                className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full"
               />
 
-              {NAV_LINKS.map((item, idx) => {
+              {NAV_LINKS.map((item) => {
                 const active = targetId === item.id;
                 const hovered = hoveredNav === item.id;
                 return (
@@ -370,8 +341,10 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
                     type="button"
                     onClick={() => handleLink(item.id)}
                     onMouseEnter={() => setHoveredNav(item.id)}
-                    className="relative flex items-center gap-1.5 rounded-full px-4 py-2 text-[13.5px] font-medium whitespace-nowrap transition-colors duration-100"
-                    style={{ color: active || hovered ? dockInk : dockMuted }}
+                    className="relative rounded-full px-5 py-2.5 text-[14px] leading-none font-bold tracking-[-0.012em] whitespace-nowrap transition-colors duration-100"
+                    style={{
+                      color: active ? activeText : hovered ? dockInk : dockMuted,
+                    }}
                   >
                     {hovered && !active && (
                       <motion.span
@@ -381,16 +354,6 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
                         style={{ backgroundColor: hoverPillBg }}
                       />
                     )}
-
-                    <span
-                      className="relative z-10 font-mono text-[10px] transition-colors duration-100"
-                      style={{
-                        color: active ? dockAccent : dockMuted,
-                        opacity: active ? 1 : 0.68,
-                      }}
-                    >
-                      0{idx + 1}
-                    </span>
                     <span className="relative z-10">{item.label}</span>
                   </button>
                 );
@@ -399,34 +362,17 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
 
             <span
               aria-hidden="true"
-              className="mx-0.5 hidden h-5 w-px md:block"
+              className="hidden h-5 w-px md:block"
               style={{ backgroundColor: dockBorder }}
             />
 
-            {/* Tabular live scroll percentage when scrolled */}
-            <AnimatePresence initial={false}>
-              {scrolled && (
-                <motion.span
-                  initial={{ opacity: 0, width: 0 }}
-                  animate={{ opacity: 1, width: 'auto' }}
-                  exit={{ opacity: 0, width: 0 }}
-                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                  className="hidden overflow-hidden font-mono text-[11px] tabular-nums lg:inline-block"
-                  style={{ color: dockMuted }}
-                  aria-hidden="true"
-                >
-                  <span className="px-1.5">{String(scrollPct).padStart(2, '0')}%</span>
-                </motion.span>
-              )}
-            </AnimatePresence>
-
-            {/* Primary CTA Button */}
+            {/* Clean Contrast CTA */}
             <a
               href={`mailto:${PROFILE.email}`}
               data-cursor="Mail"
-              className="group hidden items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-semibold whitespace-nowrap transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] sm:inline-flex"
+              className="group hidden items-center gap-1.5 rounded-full px-5 py-2.5 text-[13.5px] leading-none font-bold whitespace-nowrap transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] sm:inline-flex"
               style={{
-                backgroundColor: dockAccent,
+                backgroundColor: onDark ? 'var(--ink-dark)' : 'var(--black)',
                 color: onDark ? 'var(--black)' : 'var(--pure)',
               }}
             >
@@ -437,8 +383,8 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
               />
             </a>
 
-            {/* Mobile Dynamic Active Section Label + Toggle */}
-            <div className="flex min-w-0 items-center gap-2 px-2 md:hidden">
+            {/* Mobile Active Label + Toggle */}
+            <div className="flex min-w-0 items-center px-2 md:hidden">
               <AnimatePresence mode="wait">
                 <motion.span
                   key={currentSectionLabel}
@@ -446,7 +392,7 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
                   animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                   exit={{ opacity: 0, y: -4, filter: 'blur(4px)' }}
                   transition={{ duration: 0.22 }}
-                  className="truncate text-[13.5px] font-bold tracking-[-0.02em]"
+                  className="truncate text-[14px] font-bold tracking-[-0.02em]"
                   style={{ color: dockInk }}
                 >
                   {currentSectionLabel}
@@ -472,7 +418,7 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
         </motion.div>
       </motion.header>
 
-      {/* Mobile Fullscreen Blurred Drawer */}
+      {/* Mobile Fullscreen Blurred Drawer (number-free, bold, clean) */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
@@ -481,7 +427,7 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
             exit={{ opacity: 0, filter: 'blur(16px)' }}
             transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
             className="fixed inset-0 z-[210] flex flex-col justify-between overflow-y-auto px-7 pt-28 pb-12 backdrop-blur-2xl md:hidden"
-            style={{ backgroundColor: 'rgba(15, 15, 17, 0.92)', color: 'var(--ink-dark)' }}
+            style={{ backgroundColor: 'rgba(15, 15, 17, 0.94)', color: 'var(--ink-dark)' }}
           >
             <nav aria-label="Mobile navigation" className="border-t" style={{ borderColor: 'var(--rule-dark)' }}>
               {NAV_LINKS.map((item, idx) => {
@@ -494,19 +440,14 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
                     initial={{ opacity: 0, y: 18, filter: 'blur(8px)' }}
                     animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                     transition={{ delay: 0.05 * idx, duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                    className="flex w-full items-baseline justify-between border-b py-5 text-left"
+                    className="flex w-full items-center justify-between border-b py-5 text-left"
                     style={{ borderColor: 'var(--rule-dark)' }}
                   >
-                    <span className="flex items-baseline gap-4">
-                      <span className="font-mono text-[12px] font-medium" style={{ color: 'var(--accent-dark)' }}>
-                        0{idx + 1}
-                      </span>
-                      <span
-                        className="text-4xl font-bold tracking-[-0.03em]"
-                        style={{ color: isActive ? 'var(--accent-dark)' : 'var(--ink-dark)' }}
-                      >
-                        {item.label}
-                      </span>
+                    <span
+                      className="text-4xl font-bold tracking-[-0.03em]"
+                      style={{ color: isActive ? 'var(--accent-dark)' : 'var(--ink-dark)' }}
+                    >
+                      {item.label}
                     </span>
                     <ArrowUpRight size={18} style={{ color: 'var(--muted-dark)' }} />
                   </motion.button>
