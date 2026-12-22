@@ -14,12 +14,13 @@ import { NAV_LINKS, PROFILE } from '../data/portfolio';
 interface FloatingDockProps {
   activeId: string;
   onDark: boolean;
+  ready: boolean;
   onNavigate: (id: string) => void;
 }
 
 const RING_RADIUS = 17.5;
 
-export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps) {
+export function FloatingDock({ activeId, onDark, ready, onNavigate }: FloatingDockProps) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [targetId, setTargetId] = useState<string>(activeId);
@@ -190,7 +191,7 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
     }
   };
 
-  const dockBg = onDark ? 'rgba(18, 18, 22, 0.56)' : 'rgba(255, 255, 255, 0.56)';
+  const dockBg = onDark ? 'rgba(16, 16, 20, 0.78)' : 'rgba(250, 250, 250, 0.8)';
   const dockBorder = onDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(17, 17, 19, 0.13)';
   const dockInk = onDark ? 'var(--ink-dark)' : 'var(--ink)';
   const dockMuted = onDark ? '#B2B2BC' : '#43434A';
@@ -215,26 +216,33 @@ export function FloatingDock({ activeId, onDark, onNavigate }: FloatingDockProps
   return (
     <>
       <motion.header
-        initial={{ y: -26, opacity: 0, filter: 'blur(14px)' }}
-        animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
-        transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ y: -72, opacity: 0 }}
+        animate={ready ? { y: 0, opacity: 1 } : { y: -72, opacity: 0 }}
+        transition={{ duration: 0.84, delay: ready ? 0.18 : 0, ease: [0.22, 1, 0.36, 1] }}
         className="fixed top-4 left-1/2 z-[220] w-fit max-w-[calc(100vw-20px)] -translate-x-1/2 sm:top-5"
       >
         <motion.div
           ref={dockRef}
           onPointerMove={handlePointerMove}
           onPointerLeave={() => setSpotlight((prev) => ({ ...prev, active: false }))}
+          initial={{ filter: 'blur(16px)' }}
           animate={{
             scale: scrolled ? 0.975 : 1,
             y: scrolled ? 2 : 0,
+            filter: ready ? 'blur(0px)' : 'blur(16px)',
+            transitionEnd: ready ? { filter: 'none' } : undefined,
           }}
-          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+          transition={{
+            duration: 0.42,
+            filter: { duration: 0.88, delay: ready ? 0.18 : 0, ease: [0.22, 1, 0.36, 1] },
+            ease: [0.22, 1, 0.36, 1],
+          }}
           className="relative overflow-hidden rounded-full border transition-[background-color,border-color,box-shadow] duration-500"
           style={{
             backgroundColor: dockBg,
             borderColor: dockBorder,
-            backdropFilter: 'blur(28px) saturate(190%)',
-            WebkitBackdropFilter: 'blur(28px) saturate(190%)',
+            backdropFilter: 'blur(34px) saturate(185%)',
+            WebkitBackdropFilter: 'blur(34px) saturate(185%)',
             boxShadow: onDark ? 'var(--shadow-dock-dark)' : 'var(--shadow-dock-light)',
           }}
         >

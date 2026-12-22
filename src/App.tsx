@@ -18,14 +18,24 @@ import { RetailPulseModal } from './components/RetailPulseModal';
 import { ScrubAbout } from './components/ScrubAbout';
 import { SectionRule } from './components/SectionRule';
 import { HeroContourBg } from './components/HeroContourBg';
+import { IntroSplash } from './components/IntroSplash';
 
 export function App() {
+  const [introVisible, setIntroVisible] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
+  const introDone = !introVisible;
   const [activeId, setActiveId] = useState('');
   const [dockDark, setDockDark] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const lenisRef = useRef<Lenis | null>(null);
   const copyTimer = useRef<number | null>(null);
+
+  const handleIntroComplete = useCallback(() => {
+    setIntroVisible(false);
+  }, []);
 
   // Subtle scroll-velocity kinetic blur on display titles
   const { scrollY } = useScroll();
@@ -63,9 +73,9 @@ export function App() {
     };
   }, []);
 
-  // Lock background scroll while modal popup is open
+  // Lock background scroll while intro splash or modal popup is open
   useEffect(() => {
-    if (modalOpen) {
+    if (modalOpen || introVisible) {
       document.body.style.overflow = 'hidden';
       lenisRef.current?.stop();
     } else {
@@ -75,7 +85,7 @@ export function App() {
     return () => {
       document.body.style.overflow = '';
     };
-  }, [modalOpen]);
+  }, [modalOpen, introVisible]);
 
   // Track active section + auto-switch floating dock light/dark frosted glass
   useEffect(() => {
@@ -155,10 +165,11 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <div id="top" className="relative min-h-screen" style={{ backgroundColor: 'var(--white)', color: 'var(--ink)' }}>
         <div className="subtle-grain" aria-hidden="true" />
+        <IntroSplash visible={introVisible} onComplete={handleIntroComplete} />
         <CustomCursor />
 
         {/* Rich Floating Glass Dock Navbar */}
-        <FloatingDock activeId={activeId} onDark={dockDark} onNavigate={handleNavigate} />
+        <FloatingDock activeId={activeId} onDark={dockDark} ready={introDone} onNavigate={handleNavigate} />
 
         {/* In-Page RetailPulse Detail Popup Modal */}
         <RetailPulseModal open={modalOpen} onClose={() => setModalOpen(false)} />
@@ -173,7 +184,19 @@ export function App() {
             style={{ backgroundColor: 'var(--white)', borderColor: 'var(--rule-light)' }}
           >
             {/* Static topographic contour background — calm, mature, data-inspired */}
-            <HeroContourBg />
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0, scale: 1.04, filter: 'blur(10px)' }}
+              animate={
+                introDone
+                  ? { opacity: 1, scale: 1, filter: 'blur(0px)' }
+                  : { opacity: 0, scale: 1.04, filter: 'blur(10px)' }
+              }
+              transition={{ duration: 1.1, delay: introDone ? 0.1 : 0, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-none absolute inset-0"
+            >
+              <HeroContourBg />
+            </motion.div>
             <div
               className="ambient-wash-light pointer-events-none absolute top-[18%] left-1/2 h-[420px] w-[620px] -translate-x-1/2 rounded-full"
               aria-hidden="true"
@@ -187,9 +210,13 @@ export function App() {
 
             <div className="wrap relative z-10 flex flex-col items-center text-center">
               <motion.p
-                initial={{ opacity: 0, y: 12, filter: 'blur(8px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, y: 18, filter: 'blur(12px)' }}
+                animate={
+                  introDone
+                    ? { opacity: 1, y: 0, filter: 'blur(0px)' }
+                    : { opacity: 0, y: 18, filter: 'blur(12px)' }
+                }
+                transition={{ duration: 0.85, delay: introDone ? 0.22 : 0, ease: [0.22, 1, 0.36, 1] }}
                 className="text-[15px] font-semibold"
                 style={{ color: 'var(--accent)' }}
               >
@@ -197,9 +224,13 @@ export function App() {
               </motion.p>
 
               <motion.div
-                initial={{ opacity: 0, y: 20, filter: 'blur(14px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                transition={{ duration: 0.9, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, y: 26, filter: 'blur(18px)' }}
+                animate={
+                  introDone
+                    ? { opacity: 1, y: 0, filter: 'blur(0px)' }
+                    : { opacity: 0, y: 26, filter: 'blur(18px)' }
+                }
+                transition={{ duration: 0.98, delay: introDone ? 0.3 : 0, ease: [0.22, 1, 0.36, 1] }}
                 className="w-full max-w-[980px] text-center"
               >
                 <motion.h1
@@ -219,9 +250,13 @@ export function App() {
               </motion.div>
 
               <motion.p
-                initial={{ opacity: 0, y: 16, filter: 'blur(10px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                transition={{ duration: 0.85, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, y: 20, filter: 'blur(14px)' }}
+                animate={
+                  introDone
+                    ? { opacity: 1, y: 0, filter: 'blur(0px)' }
+                    : { opacity: 0, y: 20, filter: 'blur(14px)' }
+                }
+                transition={{ duration: 0.9, delay: introDone ? 0.4 : 0, ease: [0.22, 1, 0.36, 1] }}
                 className="mt-7 max-w-[600px] text-center text-[clamp(16px,1.4vw,18px)] leading-[1.7]"
                 style={{ color: 'var(--muted)' }}
               >
@@ -234,9 +269,13 @@ export function App() {
               </motion.p>
 
               <motion.div
-                initial={{ opacity: 0, y: 16, filter: 'blur(10px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                transition={{ duration: 0.85, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, y: 18, filter: 'blur(12px)' }}
+                animate={
+                  introDone
+                    ? { opacity: 1, y: 0, filter: 'blur(0px)' }
+                    : { opacity: 0, y: 18, filter: 'blur(12px)' }
+                }
+                transition={{ duration: 0.88, delay: introDone ? 0.5 : 0, ease: [0.22, 1, 0.36, 1] }}
                 className="mt-9 flex w-full max-w-[340px] flex-col items-stretch justify-center gap-3 sm:mt-11 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
               >
                 <button
@@ -265,9 +304,13 @@ export function App() {
               </motion.div>
 
               <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.8, delay: 0.36 }}
+                initial={{ opacity: 0, filter: 'blur(8px)' }}
+                animate={
+                  introDone
+                    ? { opacity: 1, filter: 'blur(0px)' }
+                    : { opacity: 0, filter: 'blur(8px)' }
+                }
+                transition={{ duration: 0.85, delay: introDone ? 0.62 : 0 }}
                 className="mt-12 flex flex-wrap items-center justify-center gap-6 text-[13.5px] font-medium"
                 style={{ color: 'var(--muted)' }}
               >
@@ -300,8 +343,8 @@ export function App() {
             {/* Subtle animated vertical scroll cue */}
             <motion.div
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.55 }}
+              animate={{ opacity: introDone ? 1 : 0 }}
+              transition={{ duration: 0.85, delay: introDone ? 0.78 : 0 }}
               aria-hidden="true"
               className="pointer-events-none absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 sm:flex"
             >
