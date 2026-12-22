@@ -16,7 +16,7 @@ import { FloatingDock } from './components/FloatingDock';
 import { RetailPulseModal } from './components/RetailPulseModal';
 import { ScrubAbout } from './components/ScrubAbout';
 import { SectionRule } from './components/SectionRule';
-import { InteractiveDotGrid } from './components/InteractiveDotGrid';
+import { HeroContourBg } from './components/HeroContourBg';
 
 export function App() {
   const [activeId, setActiveId] = useState('');
@@ -171,8 +171,8 @@ export function App() {
             className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden border-b pt-28 pb-20 md:pt-32 md:pb-24"
             style={{ backgroundColor: 'var(--white)', borderColor: 'var(--rule-light)' }}
           >
-            {/* Static-home interactive dot grid — dots gently part around the cursor and spring back */}
-            <InteractiveDotGrid />
+            {/* Static topographic contour background — calm, mature, data-inspired */}
+            <HeroContourBg />
             <div
               className="ambient-wash-light pointer-events-none absolute top-[18%] left-1/2 h-[420px] w-[620px] -translate-x-1/2 rounded-full"
               aria-hidden="true"
