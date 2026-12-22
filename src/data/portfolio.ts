@@ -40,34 +40,35 @@ export const TIMELINE = [
 ];
 
 export const RETAIL_PULSE = {
+  ref: 'RP-01',
+  status: 'In progress · 2026',
   title: 'RetailPulse',
   subtitle: 'Smart Inventory Management & Sales Analytics Platform',
-  summary:
-    'A full-stack project I am actively building to turn messy sales and stock spreadsheets into a single structured database, clean REST API, and clear analytics dashboard.',
-  highlights: [
-    'RESTful APIs for products, sales logging, and live stock tracking',
-    'Pandas & NumPy pipelines analyzing historical sales and inventory trends',
-    'Reorder-threshold replenishment insights based on rolling sales velocity',
-    'Interactive analytics dashboard for revenue and inventory health',
-    'User authentication, PostgreSQL integration, and automated API testing',
+  whatItDoes:
+    'RetailPulse replaces scattered sales and stock spreadsheets with one web platform. It tracks products, logs sales, monitors inventory health, and surfaces clear revenue and restock insights so small retail operations can stay organized.',
+  howItWorks: [
+    'Stores products, sales records, users, and stock levels in a PostgreSQL database connected through SQLAlchemy.',
+    'Exposes RESTful APIs built with FastAPI to manage products, record sales, update stock, and handle user authentication.',
+    'Processes historical sales data with Pandas and NumPy to analyze trends and flag low-stock items using rolling sales velocity and reorder thresholds.',
+    'Presents revenue, product performance, and inventory health inside an interactive JavaScript analytics dashboard, backed by automated API testing.',
   ],
   stack: ['Python', 'FastAPI', 'PostgreSQL', 'SQLAlchemy', 'Pandas', 'NumPy', 'JavaScript'],
-  chartData: [
-    { month: 'Jul', x: 32, y: 158, sales: '1,120', restock: '1,240', change: 'Baseline' },
-    { month: 'Aug', x: 118, y: 134, sales: '1,290', restock: '1,190', change: '+4.8%' },
-    { month: 'Sep', x: 204, y: 114, sales: '1,410', restock: '1,360', change: '+6.2%' },
-    { month: 'Oct', x: 290, y: 90, sales: '1,540', restock: '1,450', change: '+8.1%' },
-    { month: 'Nov', x: 376, y: 64, sales: '1,720', restock: '1,580', change: '+10.6%' },
-    { month: 'Dec', x: 462, y: 36, sales: '1,940', restock: '1,780', change: '+12.4%' },
-  ],
-  endpoints: [
-    { method: 'GET', path: '/api/v1/products', desc: 'List, filter, and paginate catalog items' },
-    { method: 'POST', path: '/api/v1/sales', desc: 'Log completed sales & update stock atomically' },
-    { method: 'GET', path: '/api/v1/analytics/trends', desc: 'Historical sales summaries via Pandas & NumPy' },
-    { method: 'GET', path: '/api/v1/inventory/alerts', desc: 'Low-stock insights from sales velocity & thresholds' },
-    { method: 'POST', path: '/api/v1/auth/login', desc: 'Secure authentication with PostgreSQL persistence' },
-  ],
 };
+
+export const LAB_WORK = [
+  {
+    ref: 'LAB-01',
+    title: 'Django Backend Practice',
+    status: 'Learning · 2026',
+    stack: 'Django · Python · ORM',
+  },
+  {
+    ref: 'LAB-02',
+    title: 'Python Data Analysis',
+    status: 'Ongoing · 2026',
+    stack: 'Pandas · NumPy · Matplotlib',
+  },
+];
 
 export const SKILLS = [
   {

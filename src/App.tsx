@@ -379,12 +379,8 @@ export function App() {
             className="relative w-full overflow-hidden border-b py-20 md:py-36"
             style={{ backgroundColor: 'var(--black)', borderColor: 'var(--rule-dark)', color: 'var(--ink-dark)' }}
           >
-            {/* Subtle drifting architectural blueprint grid + soft burgundy ambient light */}
-            <div className="tex-grid-dark pointer-events-none absolute inset-0" aria-hidden="true" />
-            <div
-              className="ambient-wash-dark pointer-events-none absolute top-1/2 left-1/2 h-[380px] w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full"
-              aria-hidden="true"
-            />
+            {/* Subtle architectural blueprint grid (no glow blob behind flat dossier) */}
+            <div className="tex-grid-dark pointer-events-none absolute inset-0 opacity-65" aria-hidden="true" />
 
             <div className="wrap relative z-10">
               <BlurReveal className="flex flex-wrap items-baseline justify-between gap-2 pb-4 sm:gap-4">
@@ -392,12 +388,12 @@ export function App() {
                   02 — Project
                 </p>
                 <span className="font-mono text-[11.5px]" style={{ color: 'var(--muted-dark)' }}>
-                  Tap to open full details
+                  Click to view details
                 </span>
               </BlurReveal>
               <SectionRule dark />
 
-              {/* Compact Premium Dimensional Project Card — opens in-page popup modal */}
+              {/* Flat Architectural Dossier + Honest Lab Ledger */}
               <BlurReveal delay={0.08} className="mt-10 md:mt-14">
                 <RetailPulseCard onOpen={() => setModalOpen(true)} />
               </BlurReveal>
