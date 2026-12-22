@@ -8,11 +8,12 @@ import {
   useVelocity,
 } from 'framer-motion';
 import Lenis from 'lenis';
-import { ArrowUpRight, Check, Copy } from 'lucide-react';
-import { EXPLORING, NAV_LINKS, PROFILE, RETAIL_PULSE, SKILLS, TIMELINE } from './data/portfolio';
+import { Check, Copy } from 'lucide-react';
+import { EXPLORING, NAV_LINKS, PROFILE, SKILLS, TIMELINE } from './data/portfolio';
 import { BlurReveal } from './components/BlurReveal';
 import { CustomCursor } from './components/CustomCursor';
 import { FloatingDock } from './components/FloatingDock';
+import { RetailPulseCard } from './components/RetailPulseCard';
 import { RetailPulseModal } from './components/RetailPulseModal';
 import { ScrubAbout } from './components/ScrubAbout';
 import { SectionRule } from './components/SectionRule';
@@ -396,54 +397,9 @@ export function App() {
               </BlurReveal>
               <SectionRule dark />
 
-              {/* Compact Clickable Project Card — opens in-page popup modal */}
+              {/* Compact Premium Dimensional Project Card — opens in-page popup modal */}
               <BlurReveal delay={0.08} className="mt-10 md:mt-14">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(true)}
-                  data-cursor="View"
-                  className="group relative flex w-full flex-col justify-between gap-7 overflow-hidden rounded-[20px] border p-6 text-left transition-all duration-300 hover:-translate-y-1 hover:border-[#E0A3AE]/70 md:flex-row md:items-center md:gap-8 md:p-12"
-                  style={{
-                    backgroundColor: 'rgba(23, 23, 26, 0.88)',
-                    borderColor: 'var(--rule-dark)',
-                  }}
-                >
-                  {/* Subtle hover light sweep */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                    style={{
-                      background:
-                        'radial-gradient(600px circle at 85% 50%, rgba(224,163,174,0.11), transparent 65%)',
-                    }}
-                  />
-
-                  <div className="relative z-10 max-w-[640px]">
-                    <p className="font-mono text-[11.5px]" style={{ color: 'var(--accent-dark)' }}>
-                      In progress · 2026
-                    </p>
-                    <h2 className="mt-3 text-[clamp(2rem,4.4vw,3.3rem)] leading-[1.06] font-extrabold tracking-[-0.035em] transition-colors group-hover:text-[#E0A3AE]">
-                      {RETAIL_PULSE.title}
-                    </h2>
-                    <p
-                      className="font-editorial-italic mt-2 text-[clamp(1.2rem,2vw,1.5rem)]"
-                      style={{ color: '#D4D4DC' }}
-                    >
-                      {RETAIL_PULSE.subtitle}
-                    </p>
-                  </div>
-
-                  <span
-                    className="relative z-10 inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-[14px] font-semibold transition-colors group-hover:!bg-[#E0A3AE] group-hover:!text-[#0F0F11] sm:w-auto"
-                    style={{
-                      backgroundColor: 'var(--ink-dark)',
-                      color: 'var(--black)',
-                    }}
-                  >
-                    View details
-                    <ArrowUpRight size={15} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </span>
-                </button>
+                <RetailPulseCard onOpen={() => setModalOpen(true)} />
               </BlurReveal>
             </div>
           </section>
